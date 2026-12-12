@@ -192,4 +192,7 @@ npm run preview      # serve the production build locally
 ## Team
 
 Built during the Build Sprint by
-**[@Aujasyarajput18](https://github.com/Aujasyarajput18)** and **[@ShreshthSingh6](https://github.com/ShreshthSingh6)**.
+
+
+
+**[@ShreshthSingh6](https://github.com/ShreshthSingh6)**.
