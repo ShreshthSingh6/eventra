@@ -1,7 +1,8 @@
 {
   "name": "eventra",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "Full event management system: discover, register with QR tickets, smart waitlists, live updates and door check-in.",
   "type": "module",
   "scripts": {
     "dev": "vite",

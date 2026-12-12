@@ -1,89 +1,195 @@
-# Eventra: Full Event Management System
+<div align="center">
 
-**Discover. Register. Run. Check in.** One app that handles the whole event lifecycle for both **participants** and **organisers**, from publishing an event to scanning QR tickets at the door to collecting feedback afterwards.
+# Eventra
 
-🔗 **Live demo:** _add your Vercel URL here_
-🔑 **Organiser demo login:** `organiser@eventra.app` / `eventra2026` (or click "Demo account" on the login screen)
+**Every event, one place.**
+A full event management system for colleges, clubs and communities: discover events, register in seconds, carry a QR ticket, get live updates, and check in at the door.
+
+[Live demo](#) · [Try it in 2 minutes](#try-it-in-2-minutes) · [Design decisions](DESIGN.md) · [Pitch script](PITCH.md)
+
+![React](https://img.shields.io/badge/React-19-1c1917?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-7-1c1917?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8-1c1917?logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-1c1917?logo=tailwindcss&logoColor=white)
+![Deployed on Vercel](https://img.shields.io/badge/Deployed-Vercel-1c1917?logo=vercel&logoColor=white)
+
+<img src="docs/screenshots/01-discover.png" alt="Eventra discover page" width="100%" />
+
+</div>
 
 ---
 
-## 1. The problem
+## Contents
 
-Colleges, clubs and communities still run events on scattered tools: a Google Form for sign-ups, a spreadsheet for the attendee list, WhatsApp for updates, and a paper list at the door. This causes:
+- [The problem](#the-problem)
+- [The solution](#the-solution)
+- [What makes it different](#what-makes-it-different)
+- [Screens](#screens)
+- [Try it in 2 minutes](#try-it-in-2-minutes)
+- [Design](#design)
+- [Architecture](#architecture)
+- [Getting started](#getting-started)
+- [Roadmap](#roadmap)
+- [Team](#team)
 
-- **Participants** miss updates (venue or time changes), lose track of what they signed up for, and have no proof of attendance.
-- **Organisers** can't see live numbers, overbook or underfill seats, check people in slowly by hand, and lose no-show seats that someone on a waitlist could have used.
+---
 
-## 2. Our solution
+## The problem
 
-| Participant side | Organiser side |
+Most campus and community events still run on scattered tools: a Google Form for sign-ups, a spreadsheet for the attendee list, a WhatsApp group for updates, and a paper list at the door.
+
+| Who | What goes wrong |
 |---|---|
-| Browse events with search, category, date, format and sort filters | Create, edit, save as draft, publish, cancel and delete events |
-| Event pages with schedule, live seat counter and countdown | Custom registration questions (text or dropdown) for each event |
-| One-click registration that issues a **QR ticket** | Searchable, filterable attendee table with **CSV export** |
-| **My Tickets**: upcoming, past and cancelled tickets in one place | **QR check-in scanner** using the phone camera, plus manual code entry |
-| **Notification inbox** for every update that affects you | **Broadcast announcements** to all registrants |
-| Add to Google Calendar or download an `.ics` file; share link | **Live analytics**: registration trend, colleges, answers, arrival timeline |
-| Cancel your own registration (frees the seat) | Approve people from the waitlist; undo a check-in |
-| **Rate the event** and download a **participation certificate** | **Feedback dashboard** with average rating, rating spread and comments |
+| **Participants** | Miss venue or time changes, forget what they signed up for, have no ticket or proof of attendance |
+| **Organisers** | Can't see live numbers, overbook or underfill, check people in slowly by hand, and lose seats to no-shows that a waitlist could have filled |
 
-## 3. What makes it stand out (USPs)
+## The solution
 
-1. **Smart waitlist with auto-promotion.** When an event is full, people join a waitlist. When someone cancels, the next person in line is confirmed and notified automatically. No seat goes to waste.
-2. **Automatic change alerts.** If an organiser edits the time or venue, or cancels the event, every registrant is notified. No one turns up at the wrong hall.
-3. **QR tickets with a door scanner.** Any phone becomes a check-in device. The scanner flags duplicates ("already checked in"), tickets for the wrong event, waitlisted tickets and cancelled tickets.
-4. **Clash detection.** You get a warning if a new registration overlaps with an event you're already attending.
-5. **Personalised recommendations** based on the categories you've registered for.
-6. **Participation certificates** that unlock after check-in, with a QR code to verify them.
-7. **Live sync across tabs.** Open the organiser dashboard in one tab and the participant view in another, and changes appear instantly in both.
+Eventra covers the whole event lifecycle in one web app: **publish → register → update → check in → follow up**.
 
-## 4. Design
+<table>
+<tr>
+<td width="50%" valign="top">
 
-The UI deliberately avoids the generic gradient template look. It's based on proven patterns from Luma, Partiful, Apple Wallet, Linear and Stripe: warm paper, ink-black type, a display serif, typographic event posters, and **one accent colour that appears only when something needs attention**. Every choice is explained in [`DESIGN.md`](DESIGN.md).
+### For participants
+- **Discover** events by search, category, date, format, popularity or seats left
+- **Event pages** with schedule, host, live seat count and countdown
+- **One-step registration**, including custom questions, which issues a **QR ticket**
+- **Waitlist** with a live queue position
+- **My Tickets** for upcoming, past and cancelled tickets
+- **Notifications** for confirmations, changes and announcements
+- **Add to calendar** (Google or `.ics`) and **share**
+- **Cancel** a registration yourself, which frees the seat for the next person
+- **Rate the event** and download a **participation certificate**
 
-## 5. Tech stack
+</td>
+<td width="50%" valign="top">
 
-- **React 19 + TypeScript + Vite**: fast, type-safe single-page app
-- **Tailwind CSS v4** with custom design tokens (paper, ink, accent; Geist, Geist Mono, Instrument Serif)
-- **React Router**: client-side routing (`vercel.json` rewrites every path to the SPA)
-- **qrcode** to generate tickets, **html5-qrcode** to scan them with the camera
-- **State**: a small reactive store (`useSyncExternalStore`) saved to `localStorage`, with cross-tab sync through the `storage` event
-- **Deployment**: Vercel; source on GitHub
+### For organisers
+- **Dashboard**: live KPIs and a 14-day registration trend
+- **Create and edit events** with a live preview, drafts, publish, cancel and delete
+- **Custom registration questions** (short text or dropdown)
+- **Attendee management**: search, filter, approve from the waitlist, cancel, **export CSV**
+- **Broadcast announcements** to every registrant
+- **QR door check-in** with the phone camera or by typing the code
+- **Insights**: colleges, answers to your questions, arrival timeline, feedback
+- **Demo reset** for clean presentations
 
-### Architecture
+</td>
+</tr>
+</table>
+
+## What makes it different
+
+1. **Smart waitlist with auto-promotion.** When a confirmed attendee cancels, the next person in line is confirmed and notified straight away. No seat goes empty and nobody has to manage the queue by hand.
+2. **Automatic change alerts.** If an organiser edits the time or venue, or cancels the event, every registrant is notified without anyone typing a message.
+3. **Fraud-resistant check-in.** Each ticket works once. The scanner rejects duplicates, cancelled tickets, waitlisted tickets and tickets for a different event, with a full-screen colour result and phone vibration that a volunteer can read from arm's length.
+4. **Codes you can read aloud.** Ticket codes like `EVT-YEM2WN` leave out the lookalike characters `0/O` and `1/I`, which avoids mistakes at a noisy door.
+5. **Clash detection.** Registration warns you if the event overlaps with one you're already attending.
+6. **Personal recommendations** based on the categories you register for.
+7. **Certificates** that unlock only after you've been checked in, with a QR code to verify them.
+8. **Live sync across tabs.** Run the organiser view and the participant view side by side, and announcements and check-ins appear in both instantly.
+
+## Screens
+
+| Event page | QR ticket |
+|---|---|
+| <img src="docs/screenshots/03-event-page.png" alt="Event page" /> | <img src="docs/screenshots/04-ticket.png" alt="QR ticket" /> |
+| **Live notifications** | **My tickets** |
+| <img src="docs/screenshots/06-notifications.png" alt="Notifications" /> | <img src="docs/screenshots/05-my-tickets.png" alt="My tickets" /> |
+| **Organiser dashboard** | **Attendee management** |
+| <img src="docs/screenshots/10-dashboard.png" alt="Organiser dashboard" /> | <img src="docs/screenshots/11-manage-attendees.png" alt="Attendee management" /> |
+| **Door check-in** | **Insights and feedback** |
+| <img src="docs/screenshots/14-checkin.png" alt="Check-in" /> | <img src="docs/screenshots/12-insights.png" alt="Insights" /> |
+| **Create an event** | **Participation certificate** |
+| <img src="docs/screenshots/15-create-event.png" alt="Create event" /> | <img src="docs/screenshots/07-certificate.png" alt="Certificate" /> |
+
+<p align="center">
+  <img src="docs/screenshots/20-mobile-discover.png" alt="Mobile discover" width="30%" />
+  &nbsp;
+  <img src="docs/screenshots/21-mobile-event.png" alt="Mobile event page" width="30%" />
+  &nbsp;
+  <img src="docs/screenshots/22-mobile-ticket.png" alt="Mobile ticket" width="30%" />
+</p>
+<p align="center"><sub>Designed mobile-first: the ticket and the check-in scanner are both used on phones.</sub></p>
+
+## Try it in 2 minutes
+
+> **Organiser demo login:** `organiser@eventra.app` / `eventra2026`, or click **"Use demo account"** on the sign-in screen.
+
+1. **Discover** → open **Cloud Build Sprint 2026** → **Register**. You get a QR ticket immediately.
+2. Open the same site in a **second tab** → **Host an event** → sign in with the demo account.
+3. In the organiser tab: **Manage → Announcements**, then send an update. It appears in the first tab's bell instantly.
+4. **Check-in**: type your ticket code, then submit it again to see duplicate protection.
+5. Open **Hands-on GenAI** (it's full) and join the **waitlist**. As the organiser, cancel one confirmed attendee and watch the waitlist move up.
+6. Use **Reset demo data** at the bottom of the dashboard to start over.
+
+## Design
+
+Eventra deliberately avoids the generic gradient template look. Event apps sell an *invitation*, so the interface looks like a well-printed invite: warm paper, ink-black type, a display serif, and **one accent colour that appears only when something needs attention** (few seats left, starting soon, today).
+
+Patterns are borrowed from products people already know: **Luma** (event page layout), **Partiful** (typographic posters), **Apple Wallet** (ticket), **Apple Calendar** (date tile), **Linear** (event list), **Stripe** (KPIs and charts) and **Airbnb** (category bar). All text meets **WCAG AA** contrast, and every status has a text label as well as a colour.
+
+Read the full reasoning in **[DESIGN.md](DESIGN.md)**.
+
+## Architecture
 
 ```
 src/
-  lib/
-    types.ts     data model: EventItem, Registration, Announcement, Notice
-    store.ts     every business rule: register, waitlist promotion, check-in,
-                 change alerts, announcements, feedback (one place to swap for an API)
-    seed.ts      realistic demo data, with dates relative to today
-    utils.ts     calendar/.ics, CSV, dates, ticket codes
-  pages/         participant pages: Explore, EventDetail, MyTickets, TicketView, Certificate
-  pages/org/     organiser pages: Login, Dashboard, EventForm, ManageEvent, CheckIn
-  components/    UI kit, Layout and navigation, EventCard, QR
+├─ lib/
+│  ├─ types.ts     Data model: EventItem, Registration, Announcement, Notice
+│  ├─ store.ts     All business rules: register, waitlist promotion, check-in,
+│  │               change alerts, announcements, feedback, sessions
+│  ├─ seed.ts      Realistic demo data with dates relative to today
+│  └─ utils.ts     Poster themes, dates, .ics / Google Calendar, CSV, ticket codes
+├─ components/
+│  ├─ ui.tsx       Design-system primitives: Button, Badge, Field, Modal, Stat, Toast
+│  ├─ Layout.tsx   Navigation, notification inbox, sign-in
+│  └─ EventCard.tsx  Poster, EventCard, QR
+└─ pages/
+   ├─ Explore · EventDetail · MyTickets · TicketView · Certificate   (participant)
+   └─ org/ Login · Dashboard · EventForm · ManageEvent · CheckIn     (organiser)
 ```
 
-All business logic is in `store.ts`, behind plain functions. Moving to a real backend (Supabase, Postgres or DynamoDB) means rewriting that one file. None of the UI changes.
+**State.** A small reactive store built on React's `useSyncExternalStore`, saved to `localStorage` and synced across tabs through the `storage` event. Every write goes through a named function in `store.ts` (for example `register()`, `cancelRegistration()`, `checkIn()`, `postAnnouncement()`), so moving to a hosted database (Supabase, Postgres or DynamoDB) means changing one file. None of the UI changes.
 
-## 6. Run locally
+**Main flows**
+
+```
+register()            → capacity check → confirmed (QR ticket) or waitlisted (queue position) → notification
+cancelRegistration()  → seat released → promote(): first waitlisted → confirmed → notification
+saveEvent()           → time / venue / status changed? → announcement + notification to every registrant
+checkIn(code)         → valid / already checked in / wrong event / waitlisted / cancelled
+```
+
+**Tech stack:** React 19, TypeScript, Vite 8, Tailwind CSS 4, React Router 7, `qrcode` (generating tickets), `html5-qrcode` (scanning with the camera), Lucide icons, Geist and Instrument Serif fonts. Deployed on Vercel; `vercel.json` rewrites every path to the single-page app.
+
+## Getting started
 
 ```bash
+git clone https://github.com/Aujasyarajput18/eventra.git
+cd eventra
 npm install
-npm run dev
+npm run dev          # http://localhost:5173
 ```
-
-## 7. Deploy
 
 ```bash
-npx vercel --prod
+npm run build        # type-check + production build into dist/
+npm run preview      # serve the production build locally
 ```
 
-## 8. Roadmap
+**Deploy:** import the repo at [vercel.com/new](https://vercel.com/new); it's detected as Vite with no settings needed. Or run `npx vercel --prod`.
 
-- A real database and authentication (Supabase or AWS Amplify) so data is shared across devices
-- Email and WhatsApp notifications (SES or Twilio)
-- Paid tickets through a payment gateway
-- Team registration for hackathons
-- An AI assistant that writes event descriptions and answers FAQs
+## Roadmap
+
+- [ ] Hosted database and authentication (Supabase or AWS Amplify) for sharing data across devices
+- [ ] Email and WhatsApp notifications (Amazon SES or Twilio)
+- [ ] Paid tickets through a payment gateway
+- [ ] Team registration for hackathons
+- [ ] Offline-first check-in (PWA) for venues with poor signal
+- [ ] AI assistant to draft event descriptions and answer attendee FAQs
+
+## Team
+
+Built during the Build Sprint by
+**[@Aujasyarajput18](https://github.com/Aujasyarajput18)** and **[@ShreshthSingh6](https://github.com/ShreshthSingh6)**.
