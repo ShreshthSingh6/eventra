@@ -167,7 +167,7 @@ checkIn(code)         → valid / already checked in / wrong event / waitlisted 
 ## Getting started
 
 ```bash
-git clone https://github.com/Aujasyarajput18/eventra.git
+git clone https://github.com/ShreshthSingh6/eventra.git
 cd eventra
 npm install
 npm run dev          # http://localhost:5173
