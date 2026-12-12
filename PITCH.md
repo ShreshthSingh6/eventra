@@ -37,11 +37,11 @@ Point at these as you go:
 Full rationale: `DESIGN.md`.
 
 ### 3:30 – 4:00 · Tech & close (Development / Practical Implementation)
-> "It's built with React, TypeScript, Vite and Tailwind, deployed on Vercel. All business rules sit in one store module, so moving to a real database like Supabase or DynamoDB only touches that one file. It works on phones, so any volunteer's phone can be the check-in scanner. Eventra: discover, register, run, check in."
+> "It's built with React, TypeScript, Vite and Tailwind, deployed on Vercel. Data lives in one shared database on Vercel, so what the organiser publishes shows up on every phone within seconds, and saves are atomic, so two people grabbing the last seat never overwrite each other. It works on phones, so any volunteer's phone can be the check-in scanner. Eventra: discover, register, run, check in."
 
 ---
 
 ## Likely judge questions
-- **"Where is the data stored?"** In the browser's localStorage for this sprint, so the demo works offline with no setup. All data access goes through `store.ts`, so switching to a backend is a one-file change. That's the first roadmap item.
+- **"Where is the data stored?"** In a shared Upstash Redis database on Vercel, behind our own `/api/db` endpoint. Every device syncs within about 3 seconds. Saves use compare-and-swap, so simultaneous registrations or check-ins never overwrite each other, and if the network drops the app keeps working and syncs later.
 - **"How do you prevent ticket fraud?"** Each ticket code is random and single-use. The scanner rejects duplicates, cancelled tickets, waitlisted tickets and tickets for other events.
 - **"Why would a college use this instead of Google Forms?"** Forms can't do capacity limits, waitlists, check-in, change alerts, analytics or certificates. Eventra does all of these in one place.

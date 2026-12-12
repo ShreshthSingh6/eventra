@@ -88,7 +88,7 @@ Eventra covers the whole event lifecycle in one web app: **publish → register 
 5. **Clash detection.** Registration warns you if the event overlaps with one you're already attending.
 6. **Personal recommendations** based on the categories you register for.
 7. **Certificates** that unlock only after you've been checked in, with a QR code to verify them.
-8. **Live sync across tabs.** Run the organiser view and the participant view side by side, and announcements and check-ins appear in both instantly.
+8. **Live sync across devices.** Publish an event on a laptop and it appears on every phone within seconds. Announcements, registrations and check-ins sync the same way.
 
 ## Screens
 
@@ -135,6 +135,8 @@ Read the full reasoning in **[DESIGN.md](DESIGN.md)**.
 ## Architecture
 
 ```
+api/
+└─ db.js          Shared database API: Upstash Redis, atomic compare-and-swap saves
 src/
 ├─ lib/
 │  ├─ types.ts     Data model: EventItem, Registration, Announcement, Notice
@@ -151,7 +153,7 @@ src/
    └─ org/ Login · Dashboard · EventForm · ManageEvent · CheckIn     (organiser)
 ```
 
-**State.** A small reactive store built on React's `useSyncExternalStore`, saved to `localStorage` and synced across tabs through the `storage` event. Every write goes through a named function in `store.ts` (for example `register()`, `cancelRegistration()`, `checkIn()`, `postAnnouncement()`), so moving to a hosted database (Supabase, Postgres or DynamoDB) means changing one file. None of the UI changes.
+**State.** One shared database (Upstash Redis on Vercel) behind a small API, `api/db.js`. In the browser, a reactive store built on React's `useSyncExternalStore` runs every action instantly, then saves it to the server. Saves use an atomic compare-and-swap: if someone else saved first, the app replays its change on the newer data, so two people registering at the same second never overwrite each other. Every device checks for changes every 3 seconds and when the tab regains focus, so an event published on one laptop appears on every phone within seconds. If the network drops, the app keeps working locally and syncs when it's back. Every write goes through a named function in `store.ts`, such as `register()`, `cancelRegistration()`, `checkIn()` and `postAnnouncement()`.
 
 **Main flows**
 
@@ -162,7 +164,7 @@ saveEvent()           → time / venue / status changed? → announcement + noti
 checkIn(code)         → valid / already checked in / wrong event / waitlisted / cancelled
 ```
 
-**Tech stack:** React 19, TypeScript, Vite 8, Tailwind CSS 4, React Router 7, `qrcode` (generating tickets), `html5-qrcode` (scanning with the camera), Lucide icons, Geist and Instrument Serif fonts. Deployed on Vercel; `vercel.json` rewrites every path to the single-page app.
+**Tech stack:** React 19, TypeScript, Vite 8, Tailwind CSS 4, React Router 7, `qrcode` (generating tickets), `html5-qrcode` (scanning with the camera), Upstash Redis (shared data), Lucide icons, Geist and Instrument Serif fonts. Deployed on Vercel; `vercel.json` rewrites every path to the single-page app.
 
 ## Getting started
 
@@ -182,7 +184,8 @@ npm run preview      # serve the production build locally
 
 ## Roadmap
 
-- [ ] Hosted database and authentication (Supabase or AWS Amplify) for sharing data across devices
+- [x] Shared database across devices (Upstash Redis on Vercel)
+- [ ] Real accounts and roles per club (organiser and participant sign-in)
 - [ ] Email and WhatsApp notifications (Amazon SES or Twilio)
 - [ ] Paid tickets through a payment gateway
 - [ ] Team registration for hackathons
