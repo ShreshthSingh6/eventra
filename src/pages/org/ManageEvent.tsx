@@ -1,11 +1,11 @@
 import { ArrowLeft, BarChart3, CheckCircle2, Download, Eye, Hourglass, Megaphone, Pencil, ScanLine, Search, Send, Star, Trash2, Undo2, UserCheck, Users, XCircle } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { PhaseBadge } from '../../components/EventCard'
+import { PhaseBadge, Poster } from '../../components/EventCard'
 import { Badge, Button, Card, Empty, Modal, Progress, Select, Stat, Textarea, useToast } from '../../components/ui'
 import { cancelRegistration, checkIn, deleteAnnouncement, postAnnouncement, setStatus, undoCheckIn, useDB, waitlistFor } from '../../lib/store'
 import type { Announcement, Registration } from '../../lib/types'
-import { coverStyle, download, fmtDateTime, slug, timeAgo, toCsv } from '../../lib/utils'
+import { download, fmtDateTime, slug, timeAgo, toCsv } from '../../lib/utils'
 
 type Tab = 'attendees' | 'updates' | 'insights'
 
@@ -27,51 +27,53 @@ export default function ManageEvent() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      <Link to="/organiser" className="mb-4 flex w-fit items-center gap-1 text-sm font-medium text-slate-500 hover:text-slate-900">
+      <Link to="/organiser" className="mb-4 flex w-fit items-center gap-1 text-sm font-medium text-stone-500 hover:text-stone-900">
         <ArrowLeft size={16} /> Dashboard
       </Link>
-      <Card className="mb-6 overflow-hidden">
-        <div className="h-3" style={coverStyle(e.cover)} />
-        <div className="flex flex-wrap items-center justify-between gap-4 p-5">
-          <div>
+      <div className="mb-8">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-4">
+            <Poster e={e} size="thumb" className="h-14 w-14 text-3xl" />
+            <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-extrabold tracking-tight">{e.title}</h1>
+              <h1 className="font-display text-4xl leading-tight tracking-tight">{e.title}</h1>
               <PhaseBadge e={e} />
             </div>
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-stone-500">
               {fmtDateTime(e.startsAt)} · {e.venue}
             </p>
+            </div>
           </div>
           <div className="flex flex-wrap gap-2">
             <Link to={`/organiser/checkin?event=${e.id}`}>
-              <Button variant="success">
-                <ScanLine size={16} /> Check-in
+              <Button>
+                <ScanLine size={15} strokeWidth={1.75} /> Open check-in
               </Button>
             </Link>
             <Link to={`/organiser/edit/${e.id}`}>
               <Button variant="secondary">
-                <Pencil size={16} /> Edit
+                <Pencil size={15} strokeWidth={1.75} /> Edit
               </Button>
             </Link>
             {e.status !== 'draft' && (
               <Link to={`/event/${e.id}`}>
                 <Button variant="secondary">
-                  <Eye size={16} /> Public page
+                  <Eye size={15} strokeWidth={1.75} /> Public page
                 </Button>
               </Link>
             )}
           </div>
         </div>
-      </Card>
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Confirmed" value={`${confirmed.length}/${e.capacity}`} sub={<Progress value={confirmed.length} max={e.capacity} className="mt-1" />} icon={<Users size={18} />} />
-        <Stat label="Waitlist" value={wl.length} sub={e.waitlist ? 'auto-promotion on' : 'waitlist disabled'} icon={<Hourglass size={18} />} tone="amber" />
-        <Stat label="Checked in" value={ci} sub={confirmed.length ? `${Math.round((ci / confirmed.length) * 100)}% attendance` : '—'} icon={<UserCheck size={18} />} tone="green" />
-        <Stat label="Cancelled" value={regs.filter((r) => r.status === 'cancelled').length} sub="seats released" icon={<XCircle size={18} />} tone="rose" />
       </div>
 
-      <div className="my-6 inline-flex rounded-xl bg-slate-100 p-1">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat label="Confirmed" value={`${confirmed.length}/${e.capacity}`} sub={<Progress value={confirmed.length} max={e.capacity} className="mt-1" />} icon={<Users size={18} />} />
+        <Stat label="Waitlist" value={wl.length} sub={e.waitlist ? 'auto-promotion on' : 'waitlist disabled'} icon={<Hourglass size={18} />} />
+        <Stat label="Checked in" value={ci} sub={confirmed.length ? `${Math.round((ci / confirmed.length) * 100)}% attendance` : '—'} icon={<UserCheck size={18} />} />
+        <Stat label="Cancelled" value={regs.filter((r) => r.status === 'cancelled').length} sub="seats released" icon={<XCircle size={18} />} />
+      </div>
+
+      <div className="mb-5 mt-8 flex gap-5 border-b border-stone-200">
         {(
           [
             ['attendees', Users, 'Attendees'],
@@ -79,7 +81,7 @@ export default function ManageEvent() {
             ['insights', BarChart3, 'Insights'],
           ] as const
         ).map(([k, I, l]) => (
-          <button key={k} onClick={() => setTab(k)} className={`flex items-center gap-1.5 rounded-lg px-4 py-1.5 text-sm font-semibold ${tab === k ? 'bg-white shadow-sm' : 'text-slate-500'}`}>
+          <button key={k} onClick={() => setTab(k)} className={`-mb-px flex items-center gap-1.5 border-b-2 pb-3 text-sm ${tab === k ? 'border-ink font-medium text-stone-900' : 'border-transparent text-stone-500 hover:text-stone-900'}`}>
             <I size={14} /> {l}
           </button>
         ))}
@@ -113,10 +115,10 @@ function Attendees({ regs, eventId }: { regs: Registration[]; eventId: string })
 
   return (
     <Card>
-      <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-4">
+      <div className="flex flex-wrap items-center gap-2 border-b border-stone-100 p-4">
         <div className="relative min-w-56 flex-1">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input value={q} onChange={(x) => setQ(x.target.value)} placeholder="Search name, email, ticket, college…" className="w-full rounded-xl border border-slate-300 py-2 pl-9 pr-3 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15" />
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-500" />
+          <input value={q} onChange={(x) => setQ(x.target.value)} placeholder="Search name, email, ticket, college…" className="h-9 w-full rounded-lg border border-stone-300 pl-9 pr-3 text-sm outline-none focus:border-ink focus:ring-2 focus:ring-ink/10" />
         </div>
         <Select value={status} onChange={(x) => setStatusF(x.target.value)} className="w-auto py-2">
           <option value="all">All ({regs.length})</option>
@@ -138,7 +140,7 @@ function Attendees({ regs, eventId }: { regs: Registration[]; eventId: string })
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-slate-50 text-left text-xs uppercase tracking-wider text-slate-500">
+          <thead className="bg-stone-50 text-left text-xs uppercase tracking-wider text-stone-500">
             <tr>
               <th className="px-4 py-3">Attendee</th>
               <th className="hidden px-4 py-3 md:table-cell">College</th>
@@ -148,16 +150,16 @@ function Attendees({ regs, eventId }: { regs: Registration[]; eventId: string })
               <th className="px-4 py-3 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-stone-100">
             {list.slice(0, 200).map((r) => (
-              <tr key={r.id} className="hover:bg-slate-50/70">
+              <tr key={r.id} className="hover:bg-stone-50/70">
                 <td className="px-4 py-3">
                   <button onClick={() => setView(r)} className="text-left">
-                    <div className="font-semibold text-slate-900 hover:text-indigo-700">{r.name}</div>
-                    <div className="text-xs text-slate-500">{r.email}</div>
+                    <div className="font-semibold text-stone-900 hover:text-stone-900">{r.name}</div>
+                    <div className="text-xs text-stone-500">{r.email}</div>
                   </button>
                 </td>
-                <td className="hidden px-4 py-3 text-slate-600 md:table-cell">{r.college}</td>
+                <td className="hidden px-4 py-3 text-stone-600 md:table-cell">{r.college}</td>
                 <td className="px-4 py-3 font-mono text-xs">{r.ticketCode}</td>
                 <td className="px-4 py-3">
                   {r.status === 'cancelled' ? (
@@ -167,14 +169,14 @@ function Attendees({ regs, eventId }: { regs: Registration[]; eventId: string })
                   ) : r.status === 'waitlisted' ? (
                     <Badge color="amber">Waitlist #{wl.findIndex((x) => x.id === r.id) + 1}</Badge>
                   ) : (
-                    <Badge color="indigo">Confirmed</Badge>
+                    <Badge color="slate">Confirmed</Badge>
                   )}
                 </td>
-                <td className="hidden px-4 py-3 text-slate-500 lg:table-cell">{timeAgo(r.createdAt)}</td>
+                <td className="hidden px-4 py-3 text-stone-500 lg:table-cell">{timeAgo(r.createdAt)}</td>
                 <td className="px-4 py-3">
                   <div className="flex justify-end gap-1">
                     {r.status === 'confirmed' && !r.checkedInAt && (
-                      <Button size="sm" variant="success" onClick={() => (checkIn(r.ticketCode, eventId), toast(`${r.name} checked in`))}>
+                      <Button size="sm" variant="secondary" onClick={() => (checkIn(r.ticketCode, eventId), toast(`${r.name} checked in`))}>
                         <CheckCircle2 size={14} /> Check in
                       </Button>
                     )}
@@ -200,7 +202,7 @@ function Attendees({ regs, eventId }: { regs: Registration[]; eventId: string })
                           }
                         }}
                       >
-                        <XCircle size={14} className="text-rose-500" />
+                        <XCircle size={14} className="text-[#a8321f]" />
                       </Button>
                     )}
                   </div>
@@ -209,8 +211,8 @@ function Attendees({ regs, eventId }: { regs: Registration[]; eventId: string })
             ))}
           </tbody>
         </table>
-        {list.length === 0 && <p className="py-12 text-center text-sm text-slate-500">No attendees match.</p>}
-        {list.length > 200 && <p className="py-3 text-center text-xs text-slate-500">Showing 200 of {list.length} — refine search or export CSV for all.</p>}
+        {list.length === 0 && <p className="py-12 text-center text-sm text-stone-500">No attendees match.</p>}
+        {list.length > 200 && <p className="py-3 text-center text-xs text-stone-500">Showing 200 of {list.length} — refine search or export CSV for all.</p>}
       </div>
 
       <Modal open={!!view} onClose={() => setView(null)} title={view?.name}>
@@ -230,7 +232,7 @@ function Attendees({ regs, eventId }: { regs: Registration[]; eventId: string })
               ] as [string, string][]
             ).map(([k, v]) => (
               <div key={k} className="contents">
-                <dt className="text-slate-500">{k}</dt>
+                <dt className="text-stone-500">{k}</dt>
                 <dd className="font-medium capitalize-first">{v}</dd>
               </div>
             ))}
@@ -249,12 +251,12 @@ function Updates({ eventId, anns, reach }: { eventId: string; anns: Announcement
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
       <Card className="p-5">
-        <h2 className="font-bold">Broadcast an update</h2>
-        <p className="mb-4 text-sm text-slate-500">Shows on the event page and lands in the notification inbox of {reach} registered attendees.</p>
+        <h2 className="font-semibold">Broadcast an update</h2>
+        <p className="mb-4 text-sm text-stone-500">Shows on the event page and lands in the notification inbox of {reach} registered attendees.</p>
         <Textarea rows={4} value={msg} onChange={(x) => setMsg(x.target.value)} placeholder="e.g. Hall changed to Seminar Hall 3 — same time." />
         <div className="mt-2 flex flex-wrap gap-1.5">
           {templates.map((t) => (
-            <button key={t} onClick={() => setMsg(t)} className="rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-600 hover:bg-slate-200">
+            <button key={t} onClick={() => setMsg(t)} className="rounded-full bg-stone-100 px-2.5 py-1 text-xs text-stone-600 hover:bg-stone-200">
               {t.slice(0, 32)}…
             </button>
           ))}
@@ -271,7 +273,7 @@ function Updates({ eventId, anns, reach }: { eventId: string; anns: Announcement
             onClick={() => {
               postAnnouncement(eventId, msg.trim(), kind)
               setMsg('')
-              toast(`Sent to ${reach} attendees 📣`)
+              toast(`Sent to ${reach} attendees `)
             }}
           >
             <Send size={16} /> Send to all attendees
@@ -282,12 +284,12 @@ function Updates({ eventId, anns, reach }: { eventId: string; anns: Announcement
         {anns.length === 0 && <Empty icon={<Megaphone />} title="No announcements yet" text="Keep attendees in the loop — updates appear instantly on their side." />}
         {anns.map((a) => (
           <Card key={a.id} className="flex items-start gap-3 p-4">
-            <Badge color={a.kind === 'urgent' ? 'red' : a.kind === 'change' ? 'amber' : 'indigo'}>{a.kind}</Badge>
+            <Badge color={a.kind === 'urgent' ? 'red' : a.kind === 'change' ? 'amber' : 'slate'}>{a.kind}</Badge>
             <div className="flex-1">
               <p className="text-sm">{a.message}</p>
-              <p className="mt-1 text-xs text-slate-400">{timeAgo(a.createdAt)}</p>
+              <p className="mt-1 text-xs text-stone-500">{timeAgo(a.createdAt)}</p>
             </div>
-            <button onClick={() => deleteAnnouncement(a.id)} className="text-slate-300 hover:text-rose-500" aria-label="Delete">
+            <button onClick={() => deleteAnnouncement(a.id)} className="text-stone-300 hover:text-[#a8321f]" aria-label="Delete">
               <Trash2 size={16} />
             </button>
           </Card>
@@ -297,14 +299,14 @@ function Updates({ eventId, anns, reach }: { eventId: string; anns: Announcement
   )
 }
 
-function Bars({ data, color = 'bg-indigo-500' }: { data: [string, number][]; color?: string }) {
+function Bars({ data, color = 'bg-stone-800' }: { data: [string, number][]; color?: string }) {
   const max = Math.max(1, ...data.map((d) => d[1]))
   return (
     <div className="space-y-2">
       {data.map(([k, v]) => (
         <div key={k} className="flex items-center gap-3 text-sm">
-          <span className="w-36 truncate text-slate-600">{k}</span>
-          <div className="h-6 flex-1 overflow-hidden rounded-md bg-slate-100">
+          <span className="w-36 truncate text-stone-600">{k}</span>
+          <div className="h-6 flex-1 overflow-hidden rounded-md bg-stone-100">
             <div className={`h-full rounded-md ${color}`} style={{ width: `${(v / max) * 100}%` }} />
           </div>
           <span className="w-8 text-right font-semibold">{v}</span>
@@ -343,38 +345,38 @@ function Insights({ regs, eventId }: { regs: Registration[]; eventId: string }) 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <Card className="p-5">
-        <h3 className="mb-4 font-bold">Top colleges / organisations</h3>
+        <h3 className="mb-4 font-semibold">Top colleges / organisations</h3>
         <Bars data={colleges} />
       </Card>
       {e.questions
         .filter((q) => q.type === 'select')
         .map((q) => (
           <Card key={q.id} className="p-5">
-            <h3 className="mb-4 font-bold">{q.label}</h3>
-            <Bars data={count((r) => r.answers[q.id] || '—')} color="bg-fuchsia-500" />
+            <h3 className="mb-4 font-semibold">{q.label}</h3>
+            <Bars data={count((r) => r.answers[q.id] || '—')} color="bg-accent" />
           </Card>
         ))}
       {buckets.size > 0 && (
         <Card className="p-5">
-          <h3 className="mb-4 font-bold">Arrival timeline (check-ins / 15 min)</h3>
-          <Bars data={[...buckets.entries()]} color="bg-emerald-500" />
+          <h3 className="mb-4 font-semibold">Arrival timeline (check-ins / 15 min)</h3>
+          <Bars data={[...buckets.entries()]} color="bg-[#2f6b3f]" />
         </Card>
       )}
       <Card className="p-5">
-        <h3 className="mb-1 font-bold">Attendee feedback</h3>
+        <h3 className="mb-1 font-semibold">Attendee feedback</h3>
         {fb.length === 0 ? (
-          <p className="text-sm text-slate-500">Feedback opens to checked-in attendees after the event ends.</p>
+          <p className="text-sm text-stone-500">Feedback opens to checked-in attendees after the event ends.</p>
         ) : (
           <>
             <div className="mb-4 flex items-center gap-2">
-              <span className="text-4xl font-extrabold">{avg.toFixed(1)}</span>
+              <span className="text-4xl font-semibold">{avg.toFixed(1)}</span>
               <div>
                 <div className="flex">
                   {[1, 2, 3, 4, 5].map((n) => (
-                    <Star key={n} size={16} className={avg >= n - 0.25 ? 'fill-amber-400 text-amber-400' : 'text-slate-300'} />
+                    <Star key={n} size={16} className={avg >= n - 0.25 ? 'fill-amber-400 text-amber-400' : 'text-stone-300'} />
                   ))}
                 </div>
-                <div className="text-xs text-slate-500">{fb.length} reviews</div>
+                <div className="text-xs text-stone-500">{fb.length} reviews</div>
               </div>
             </div>
             <Bars data={dist} color="bg-amber-400" />
@@ -383,8 +385,8 @@ function Insights({ regs, eventId }: { regs: Registration[]; eventId: string }) 
                 .filter((r) => r.feedback!.comment)
                 .slice(0, 5)
                 .map((r) => (
-                  <p key={r.id} className="rounded-lg bg-slate-50 p-2 text-sm text-slate-600">
-                    “{r.feedback!.comment}” <span className="text-xs text-slate-400">— {r.name}</span>
+                  <p key={r.id} className="rounded-lg bg-stone-50 p-2 text-sm text-stone-600">
+                    “{r.feedback!.comment}” <span className="text-xs text-stone-500">— {r.name}</span>
                   </p>
                 ))}
             </div>

@@ -1,12 +1,12 @@
-import { AlertTriangle, ArrowLeft, CalendarDays, CalendarPlus, CheckCircle2, Clock, Download, Hourglass, Mail, MapPin, Megaphone, Share2, Users, Wifi } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, CalendarDays, CalendarPlus, CheckCircle2, Download, Hourglass, Mail, MapPin, Share2, Wifi } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { CAT_ICON, PhaseBadge, QR } from '../components/EventCard'
+import { CAT_ICON, PhaseBadge, Poster, QR } from '../components/EventCard'
 import { SignInModal } from '../components/Layout'
-import { Badge, Button, Card, Empty, Field, Input, Modal, Progress, Select, useToast } from '../components/ui'
+import { Button, Card, Empty, Field, Input, Modal, Progress, Select, useToast } from '../components/ui'
 import { confirmedCount, register, signInParticipant, useDB, useParticipant, waitlistFor } from '../lib/store'
 import type { EventItem, Registration } from '../lib/types'
-import { countdown, coverStyle, downloadIcs, fmtDate, fmtDateTime, fmtTime, googleCalUrl, overlaps, phaseOf, regOpen, timeAgo } from '../lib/utils'
+import { countdown, downloadIcs, fmtDate, fmtDateTime, fmtTime, googleCalUrl, overlaps, phaseOf, regOpen, timeAgo } from '../lib/utils'
 
 export default function EventDetail() {
   const { id } = useParams()
@@ -44,169 +44,184 @@ export default function EventDetail() {
     }
   }
 
+  const mon = new Date(e.startsAt).toLocaleString('en', { month: 'short' }).toUpperCase()
+  const dd = new Date(e.startsAt).getDate()
+
   return (
-    <div>
-      <div className="relative h-64 sm:h-80" style={coverStyle(e.cover)}>
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" />
-        <Icon className="absolute right-10 top-10 hidden text-white/10 sm:block" size={220} strokeWidth={1.2} />
-        <div className="relative mx-auto flex h-full max-w-6xl flex-col justify-between px-4 py-5 sm:px-6">
-          <button onClick={() => nav(-1)} className="flex w-fit items-center gap-1 rounded-full bg-white/15 px-3 py-1.5 text-sm font-medium text-white backdrop-blur hover:bg-white/25">
-            <ArrowLeft size={16} /> Back
-          </button>
-          <div className="text-white">
-            <div className="mb-3 flex flex-wrap gap-2">
-              <Badge color="white">
-                <Icon size={12} /> {e.category}
-              </Badge>
-              <Badge color="white">{e.mode === 'Online' ? <Wifi size={12} /> : <MapPin size={12} />} {e.mode}</Badge>
-              <PhaseBadge e={e} />
+    <div className="mx-auto max-w-5xl px-4 pb-20 pt-6 sm:px-6">
+      <button onClick={() => nav(-1)} className="mb-6 inline-flex items-center gap-1 text-sm text-stone-500 hover:text-stone-900">
+        <ArrowLeft size={15} /> Back
+      </button>
+
+      <div className="grid gap-8 md:grid-cols-[minmax(0,380px)_1fr] md:gap-12">
+        {/* left column: poster + host (Luma-style event page) */}
+        <div className="space-y-6 md:sticky md:top-20 md:self-start">
+          <div className="overflow-hidden rounded-xl ring-1 ring-stone-900/5">
+            <Poster e={e} />
+          </div>
+          <div className="hidden md:block">
+            <h2 className="border-b border-stone-200 pb-2 text-[13px] font-medium text-stone-500">Hosted by</h2>
+            <div className="mt-3 flex items-center gap-3">
+              <Poster e={{ ...e, title: e.organiser }} size="thumb" className="h-9 w-9 text-lg" />
+              <div className="min-w-0">
+                <div className="text-sm font-medium">{e.organiser}</div>
+                <a href={`mailto:${e.contactEmail}`} className="text-[13px] text-stone-500 hover:text-stone-900">
+                  {e.contactEmail}
+                </a>
+              </div>
             </div>
-            <h1 className="max-w-3xl text-3xl font-extrabold tracking-tight sm:text-4xl">{e.title}</h1>
-            <p className="mt-2 max-w-2xl text-white/85">{e.tagline}</p>
           </div>
         </div>
-      </div>
 
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[1fr_360px]">
-        <div className="space-y-8">
-          <div className="grid gap-3 sm:grid-cols-3">
-            <Info icon={<CalendarDays size={18} />} label="Date" value={fmtDate(e.startsAt)} />
-            <Info icon={<Clock size={18} />} label="Time" value={`${fmtTime(e.startsAt)} – ${fmtTime(e.endsAt)}`} />
-            <Info icon={e.mode === 'Online' ? <Wifi size={18} /> : <MapPin size={18} />} label="Where" value={e.venue} />
+        {/* right column: what / when / where / register */}
+        <div>
+          <div className="flex flex-wrap items-center gap-2 text-[13px] text-stone-500">
+            <Icon size={14} strokeWidth={1.75} /> {e.category}
+            <span className="text-stone-300">·</span>
+            {e.mode}
+            <PhaseBadge e={e} />
+          </div>
+          <h1 className="mt-2 text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{e.title}</h1>
+          <p className="mt-2 text-[17px] text-stone-600">{e.tagline}</p>
+
+          <div className="mt-6 space-y-4">
+            <div className="flex items-center gap-3">
+              {/* calendar tile — same mental model as Apple Calendar / Luma */}
+              <div className="w-11 shrink-0 overflow-hidden rounded-lg border border-stone-200 bg-white text-center">
+                <div className="bg-stone-100 py-0.5 text-[9px] font-medium tracking-wider text-stone-500">{mon}</div>
+                <div className="py-0.5 text-[17px] font-semibold leading-tight">{dd}</div>
+              </div>
+              <div>
+                <div className="text-[15px] font-medium">{fmtDate(e.startsAt)}</div>
+                <div className="text-[13px] text-stone-500">
+                  {fmtTime(e.startsAt)} – {fmtTime(e.endsAt)}
+                  {cd && phase === 'upcoming' && <span className="text-accent"> · starts {cd}</span>}
+                </div>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-stone-200 bg-white text-stone-500">
+                {e.mode === 'Online' ? <Wifi size={18} strokeWidth={1.75} /> : <MapPin size={18} strokeWidth={1.75} />}
+              </div>
+              <div>
+                <div className="text-[15px] font-medium">{e.venue}</div>
+                <div className="text-[13px] text-stone-500">{e.mode === 'Online' ? 'Joining link appears on your ticket' : e.mode === 'Hybrid' ? 'In person, also streamed online' : 'In person'}</div>
+              </div>
+            </div>
+          </div>
+
+          {/* registration card */}
+          <Card className="mt-8">
+            <div className="flex items-center justify-between border-b border-stone-100 px-5 py-3 text-[13px]">
+              <span className="font-medium text-stone-700">Registration</span>
+              <span className="text-stone-500">
+                {taken} / {e.capacity} seats · {left ? <span className={left <= e.capacity * 0.2 ? 'font-medium text-accent' : ''}>{left} left</span> : <span className="font-medium text-accent">full</span>}
+                {wl.length > 0 && <> · {wl.length} waiting</>}
+              </span>
+            </div>
+            <div className="p-5">
+              <Progress value={taken} max={e.capacity} className="mb-5" />
+              {mine ? (
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <span className={`grid h-9 w-9 place-items-center rounded-full ${mine.status === 'confirmed' ? 'bg-[#e8f1ea] text-[#2f6b3f]' : 'bg-[#fbf1dc] text-[#8a5a00]'}`}>
+                      {mine.status === 'confirmed' ? <CheckCircle2 size={18} /> : <Hourglass size={18} />}
+                    </span>
+                    <div>
+                      <div className="font-medium">{mine.status === 'confirmed' ? (mine.checkedInAt ? "You're checked in" : "You're going") : `You're #${wl.findIndex((r) => r.id === mine.id) + 1} on the waitlist`}</div>
+                      <div className="text-[13px] text-stone-500">{mine.status === 'confirmed' ? 'Your QR ticket is ready.' : "We'll confirm you automatically if a seat opens."}</div>
+                    </div>
+                  </div>
+                  <Link to={`/ticket/${mine.ticketCode}`}>
+                    <Button variant="secondary">View ticket</Button>
+                  </Link>
+                </div>
+              ) : open_ ? (
+                <>
+                  <p className="mb-4 text-sm text-stone-600">{left === 0 ? 'This event is full. Join the waitlist and we’ll move you up automatically if someone cancels.' : 'Free entry. Register to get your QR ticket.'}</p>
+                  <Button size="lg" className="w-full" onClick={() => setOpen(true)}>
+                    {left === 0 ? 'Join waitlist' : 'Register'}
+                  </Button>
+                  <p className="mt-3 text-center text-xs text-stone-500">Registration closes {fmtDateTime(e.regDeadline)}</p>
+                </>
+              ) : (
+                <Button size="lg" className="w-full" disabled>
+                  {e.status === 'cancelled' ? 'Event cancelled' : phase === 'past' ? 'This event has ended' : left === 0 ? 'Sold out' : 'Registration closed'}
+                </Button>
+              )}
+            </div>
+          </Card>
+
+          <div className="mt-3 flex flex-wrap gap-2">
+            <a href={googleCalUrl(e)} target="_blank" rel="noreferrer">
+              <Button variant="ghost" size="sm">
+                <CalendarPlus size={15} strokeWidth={1.75} /> Google Calendar
+              </Button>
+            </a>
+            <Button variant="ghost" size="sm" onClick={() => downloadIcs(e)}>
+              <Download size={15} strokeWidth={1.75} /> Apple / Outlook (.ics)
+            </Button>
+            <Button variant="ghost" size="sm" onClick={share}>
+              <Share2 size={15} strokeWidth={1.75} /> Share
+            </Button>
           </div>
 
           {anns.length > 0 && (
-            <section>
-              <h2 className="mb-3 flex items-center gap-2 text-lg font-bold">
-                <Megaphone size={18} className="text-indigo-600" /> Live updates
-              </h2>
-              <div className="space-y-2">
+            <section className="mt-10">
+              <h2 className="border-b border-stone-200 pb-2 text-[13px] font-medium text-stone-500">Updates from the host</h2>
+              <ul className="divide-y divide-stone-100">
                 {anns.map((a) => (
-                  <div key={a.id} className={`rounded-xl border-l-4 bg-white p-4 shadow-sm ${a.kind === 'urgent' ? 'border-rose-500' : a.kind === 'change' ? 'border-amber-500' : 'border-indigo-500'}`}>
-                    <div className="flex items-center justify-between gap-2">
-                      <Badge color={a.kind === 'urgent' ? 'red' : a.kind === 'change' ? 'amber' : 'indigo'}>{a.kind === 'change' ? 'Schedule change' : a.kind === 'urgent' ? 'Important' : 'Update'}</Badge>
-                      <span className="text-xs text-slate-400">{timeAgo(a.createdAt)}</span>
+                  <li key={a.id} className="flex gap-3 py-3">
+                    <span className={`mt-2 h-1.5 w-1.5 shrink-0 rounded-full ${a.kind === 'urgent' ? 'bg-[#a8321f]' : a.kind === 'change' ? 'bg-accent' : 'bg-stone-400'}`} />
+                    <div className="flex-1">
+                      <p className="text-[15px] text-stone-800">
+                        {a.kind !== 'info' && <span className="font-medium">{a.kind === 'change' ? 'Schedule change: ' : 'Important: '}</span>}
+                        {a.message}
+                      </p>
+                      <span className="text-xs text-stone-500">{timeAgo(a.createdAt)}</span>
                     </div>
-                    <p className="mt-2 text-sm text-slate-700">{a.message}</p>
-                  </div>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </section>
           )}
 
-          <section>
-            <h2 className="mb-3 text-lg font-bold">About this event</h2>
-            <div className="space-y-3 whitespace-pre-line leading-relaxed text-slate-600">{e.description}</div>
-            {e.tags.length > 0 && (
-              <div className="mt-4 flex flex-wrap gap-2">
-                {e.tags.map((t) => (
-                  <Badge key={t}>#{t}</Badge>
-                ))}
-              </div>
-            )}
+          <section className="mt-10">
+            <h2 className="border-b border-stone-200 pb-2 text-[13px] font-medium text-stone-500">About</h2>
+            <div className="mt-4 space-y-3 whitespace-pre-line text-[15px] leading-relaxed text-stone-700">{e.description}</div>
+            {e.tags.length > 0 && <p className="mt-4 text-[13px] text-stone-500">{e.tags.map((t) => `#${t}`).join('  ')}</p>}
           </section>
 
           {e.agenda.length > 0 && (
-            <section>
-              <h2 className="mb-3 text-lg font-bold">Schedule</h2>
-              <ol className="relative space-y-4 border-l-2 border-indigo-100 pl-6">
+            <section className="mt-10">
+              <h2 className="border-b border-stone-200 pb-2 text-[13px] font-medium text-stone-500">Schedule</h2>
+              <ol className="divide-y divide-stone-100">
                 {e.agenda.map((a, i) => (
-                  <li key={i} className="relative">
-                    <span className="absolute -left-[31px] top-1 h-4 w-4 rounded-full border-4 border-white bg-indigo-500 ring-2 ring-indigo-100" />
-                    <div className="text-sm font-bold text-indigo-600">{a.time}</div>
-                    <div className="font-semibold text-slate-900">{a.title}</div>
-                    {a.speaker && <div className="text-sm text-slate-500">{a.speaker}</div>}
+                  <li key={i} className="grid grid-cols-[64px_1fr] gap-4 py-3">
+                    <span className="font-mono text-[13px] text-stone-500">{a.time}</span>
+                    <div>
+                      <div className="text-[15px] font-medium">{a.title}</div>
+                      {a.speaker && <div className="text-[13px] text-stone-500">{a.speaker}</div>}
+                    </div>
                   </li>
                 ))}
               </ol>
             </section>
           )}
 
-          <section>
-            <h2 className="mb-3 text-lg font-bold">Organised by</h2>
-            <Card className="flex items-center gap-4 p-4">
-              <div className="grid h-12 w-12 place-items-center rounded-xl text-lg font-bold text-white" style={coverStyle(e.cover)}>
-                {e.organiser[0]}
-              </div>
-              <div className="flex-1">
-                <div className="font-semibold">{e.organiser}</div>
-                <a href={`mailto:${e.contactEmail}`} className="flex items-center gap-1 text-sm text-indigo-600 hover:underline">
-                  <Mail size={14} /> {e.contactEmail}
-                </a>
-              </div>
-            </Card>
+          <section className="mt-10 md:hidden">
+            <h2 className="border-b border-stone-200 pb-2 text-[13px] font-medium text-stone-500">Hosted by</h2>
+            <div className="mt-3 text-sm font-medium">{e.organiser}</div>
+            <a href={`mailto:${e.contactEmail}`} className="inline-flex items-center gap-1 text-[13px] text-stone-500">
+              <Mail size={13} /> {e.contactEmail}
+            </a>
           </section>
         </div>
-
-        {/* sidebar */}
-        <aside className="lg:sticky lg:top-24 lg:self-start">
-          <Card className="overflow-hidden">
-            <div className="p-5">
-              {cd && phase === 'upcoming' && <div className="mb-3 text-sm font-semibold text-indigo-600">⏳ Starts {cd}</div>}
-              <div className="mb-1.5 flex justify-between text-sm">
-                <span className="flex items-center gap-1 font-semibold">
-                  <Users size={14} /> {taken} / {e.capacity} registered
-                </span>
-                <span className={left ? 'text-emerald-600' : 'text-rose-600'}>{left ? `${left} left` : 'Full'}</span>
-              </div>
-              <Progress value={taken} max={e.capacity} />
-              {wl.length > 0 && <p className="mt-2 text-xs text-slate-500">{wl.length} on the waitlist</p>}
-
-              <div className="mt-5">
-                {mine ? (
-                  <div className={`rounded-xl p-4 ${mine.status === 'confirmed' ? 'bg-emerald-50' : 'bg-amber-50'}`}>
-                    <div className={`flex items-center gap-2 font-semibold ${mine.status === 'confirmed' ? 'text-emerald-700' : 'text-amber-700'}`}>
-                      {mine.status === 'confirmed' ? <CheckCircle2 size={18} /> : <Hourglass size={18} />}
-                      {mine.status === 'confirmed' ? (mine.checkedInAt ? "You're checked in!" : "You're going!") : `Waitlist #${wl.findIndex((r) => r.id === mine.id) + 1}`}
-                    </div>
-                    <Link to={`/ticket/${mine.ticketCode}`}>
-                      <Button className="mt-3 w-full" variant={mine.status === 'confirmed' ? 'success' : 'secondary'}>
-                        View my ticket
-                      </Button>
-                    </Link>
-                  </div>
-                ) : open_ ? (
-                  <Button size="lg" className="w-full" onClick={() => setOpen(true)}>
-                    {left === 0 ? 'Join waitlist' : 'Register now — free'}
-                  </Button>
-                ) : (
-                  <Button size="lg" className="w-full" disabled>
-                    {e.status === 'cancelled' ? 'Event cancelled' : phase === 'past' ? 'Event ended' : left === 0 ? 'Sold out' : 'Registration closed'}
-                  </Button>
-                )}
-                {open_ && !mine && <p className="mt-2 text-center text-xs text-slate-500">Registration closes {fmtDateTime(e.regDeadline)}</p>}
-              </div>
-            </div>
-            <div className="grid grid-cols-3 border-t border-slate-100 text-xs font-semibold text-slate-600">
-              <a href={googleCalUrl(e)} target="_blank" rel="noreferrer" className="flex flex-col items-center gap-1 py-3 hover:bg-slate-50">
-                <CalendarPlus size={18} /> Google Cal
-              </a>
-              <button onClick={() => downloadIcs(e)} className="flex flex-col items-center gap-1 border-x border-slate-100 py-3 hover:bg-slate-50">
-                <Download size={18} /> .ics file
-              </button>
-              <button onClick={share} className="flex flex-col items-center gap-1 py-3 hover:bg-slate-50">
-                <Share2 size={18} /> Share
-              </button>
-            </div>
-          </Card>
-        </aside>
       </div>
 
       <RegisterModal e={e} open={open} onClose={() => setOpen(false)} />
       <SignInModal open={signIn} onClose={() => setSignIn(false)} />
     </div>
-  )
-}
-
-function Info({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
-  return (
-    <Card className="flex items-start gap-3 p-4">
-      <span className="rounded-xl bg-indigo-50 p-2 text-indigo-600">{icon}</span>
-      <div className="min-w-0">
-        <div className="text-xs font-medium uppercase tracking-wide text-slate-400">{label}</div>
-        <div className="text-sm font-semibold text-slate-800">{value}</div>
-      </div>
-    </Card>
   )
 }
 
@@ -243,7 +258,7 @@ function RegisterModal({ e, open, onClose }: { e: EventItem; open: boolean; onCl
     }
     if (!user || user.email !== email) signInParticipant({ name: form.name, email })
     setDone(res.reg)
-    toast(res.reg.status === 'confirmed' ? 'Registration confirmed 🎉' : 'Added to waitlist', res.reg.status === 'confirmed' ? 'success' : 'info')
+    toast(res.reg.status === 'confirmed' ? 'Registration confirmed ' : 'Added to waitlist', res.reg.status === 'confirmed' ? 'success' : 'info')
   }
 
   const close = () => {
@@ -257,23 +272,23 @@ function RegisterModal({ e, open, onClose }: { e: EventItem; open: boolean; onCl
         <div className="text-center">
           {done.status === 'confirmed' ? (
             <>
-              <div className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-full bg-emerald-100 text-emerald-600">
-                <CheckCircle2 size={30} />
+              <div className="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-full bg-[#e8f1ea] text-[#2f6b3f]">
+                <CheckCircle2 size={22} />
               </div>
-              <h2 className="text-2xl font-bold">You're in, {done.name.split(' ')[0]}!</h2>
-              <p className="mt-1 text-sm text-slate-500">Show this QR code at the entrance. It's also saved under My Tickets.</p>
-              <div className="my-5 inline-block rounded-2xl border-2 border-dashed border-slate-200 p-4">
+              <h2 className="font-display text-4xl">You're in, {done.name.split(' ')[0]}.</h2>
+              <p className="mt-1 text-sm text-stone-500">Show this QR code at the entrance. It's also saved under My Tickets.</p>
+              <div className="my-5 inline-block rounded-xl border border-dashed border-stone-300 p-4">
                 <QR value={done.ticketCode} size={180} />
-                <div className="mt-2 font-mono text-lg font-bold tracking-widest">{done.ticketCode}</div>
+                <div className="mt-2 font-mono tracking-[.18em]">{done.ticketCode}</div>
               </div>
             </>
           ) : (
             <>
-              <div className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-full bg-amber-100 text-amber-600">
-                <Hourglass size={28} />
+              <div className="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-full bg-[#fbf1dc] text-[#8a5a00]">
+                <Hourglass size={22} />
               </div>
-              <h2 className="text-2xl font-bold">You're on the waitlist</h2>
-              <p className="mt-1 text-sm text-slate-500">If someone cancels, you'll be confirmed automatically and notified instantly.</p>
+              <h2 className="font-display text-4xl">You're on the waitlist.</h2>
+              <p className="mt-1 text-sm text-stone-500">If someone cancels, you'll be confirmed automatically and notified instantly.</p>
             </>
           )}
           <div className="mt-4 flex gap-2">
@@ -318,7 +333,7 @@ function RegisterModal({ e, open, onClose }: { e: EventItem; open: boolean; onCl
             </Field>
           ))}
           {conflicts.length > 0 && (
-            <div className="flex gap-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">
+            <div className="flex gap-2 rounded-xl bg-[#fbf1dc] p-3 text-sm text-[#8a5a00]">
               <AlertTriangle size={18} className="shrink-0" />
               <span>
                 Heads up: this overlaps with <b>{conflicts[0].title}</b>, which you're already registered for.
@@ -328,7 +343,7 @@ function RegisterModal({ e, open, onClose }: { e: EventItem; open: boolean; onCl
           <Button size="lg" className="w-full">
             {confirmedCount(db, e.id) >= e.capacity ? 'Join waitlist' : 'Confirm registration'}
           </Button>
-          <p className="text-center text-xs text-slate-400">Your details are shared only with the organiser of this event.</p>
+          <p className="text-center text-xs text-stone-500">Your details are shared only with the organiser of this event.</p>
         </form>
       )}
     </Modal>

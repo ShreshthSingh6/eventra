@@ -13,21 +13,30 @@ export const ticketCode = () =>
 
 export const cn = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
 
-export const COVERS: Record<string, string> = {
-  indigo: 'linear-gradient(135deg,#4f46e5 0%,#7c3aed 55%,#c026d3 100%)',
-  sunset: 'linear-gradient(135deg,#f97316 0%,#ef4444 50%,#db2777 100%)',
-  ocean: 'linear-gradient(135deg,#0ea5e9 0%,#2563eb 55%,#4338ca 100%)',
-  forest: 'linear-gradient(135deg,#10b981 0%,#059669 50%,#0f766e 100%)',
-  gold: 'linear-gradient(135deg,#f59e0b 0%,#ea580c 60%,#b91c1c 100%)',
-  night: 'linear-gradient(135deg,#0f172a 0%,#1e293b 50%,#4338ca 100%)',
-  candy: 'linear-gradient(135deg,#ec4899 0%,#a855f7 50%,#6366f1 100%)',
-  mint: 'linear-gradient(135deg,#2dd4bf 0%,#22c55e 60%,#84cc16 100%)',
+/**
+ * Poster themes. Each event gets a typographic "poster" instead of a stock photo:
+ * consistent, legible at thumbnail size, no designer needed, works offline.
+ * Muted, print-like colours (inspired by gig posters & Luma/Partiful invites).
+ */
+export const THEMES: Record<string, { name: string; bg: string; fg: string }> = {
+  ink: { name: 'Ink', bg: '#1c1917', fg: '#f5f2ec' },
+  paper: { name: 'Paper', bg: '#efeae1', fg: '#1c1917' },
+  clay: { name: 'Clay', bg: '#a3472a', fg: '#fbefe6' },
+  olive: { name: 'Olive', bg: '#4a5436', fg: '#eef0e2' },
+  harbor: { name: 'Harbor', bg: '#24394d', fg: '#e8eef3' },
+  mist: { name: 'Mist', bg: '#d7dfe2', fg: '#1f2d36' },
+  plum: { name: 'Plum', bg: '#4b2e43', fg: '#f4e9f0' },
+  mustard: { name: 'Mustard', bg: '#dba634', fg: '#2a1f06' },
 }
+// older saved data used gradient keys — map them onto the new themes
+const LEGACY: Record<string, string> = { night: 'ink', candy: 'plum', sunset: 'clay', ocean: 'harbor', mint: 'olive', forest: 'mist', gold: 'mustard', indigo: 'harbor' }
+export const themeOf = (cover: string) => THEMES[cover] ?? THEMES[LEGACY[cover]] ?? THEMES.ink
 
-export const coverStyle = (cover: string): React.CSSProperties =>
-  cover.startsWith('http')
-    ? { backgroundImage: `linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.45)),url(${cover})`, backgroundSize: 'cover', backgroundPosition: 'center' }
-    : { backgroundImage: COVERS[cover] ?? COVERS.indigo }
+export const coverStyle = (cover: string): React.CSSProperties => {
+  if (cover.startsWith('http')) return { backgroundImage: `linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.55)),url(${cover})`, backgroundSize: 'cover', backgroundPosition: 'center', color: '#fff' }
+  const t = themeOf(cover)
+  return { backgroundColor: t.bg, color: t.fg }
+}
 
 export const fmtDate = (iso: string) =>
   new Date(iso).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })

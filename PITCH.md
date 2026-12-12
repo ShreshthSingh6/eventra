@@ -24,6 +24,18 @@
 - **Automatic change alerts:** edit an event's time. Every registrant is notified without the organiser doing anything else.
 - **Clash detection, recommendations, feedback and certificates:** show a past event, then *Certificate → Print*.
 
+### Design talking points (30 seconds, use them while clicking around)
+> "We deliberately avoided the usual gradient template look. Event apps sell an *invitation*, so Eventra looks like a printed invite: warm paper, ink-black type, and **colour only when it means something**. Orange appears only when you should act: few seats left, starting soon, today."
+
+Point at these as you go:
+- **Poster covers** (inspired by Luma and Partiful): any organiser gets a good cover just by picking a colour. No designer, no stock photos.
+- **Calendar tile** (Apple Calendar) and **boarding-pass ticket** (Apple Wallet): patterns everyone already knows.
+- **Dashboard** (Linear and Stripe): grey bars with today in orange, so your eye goes straight to what's live.
+- **Ticket codes skip 0/O and 1/I**, so they can be read aloud at a noisy door without mistakes.
+- **Status always has a text label as well as a colour**, so it works for colour-blind users.
+
+Full rationale: `DESIGN.md`.
+
 ### 3:30 – 4:00 · Tech & close (Development / Practical Implementation)
 > "It's built with React, TypeScript, Vite and Tailwind, deployed on Vercel. All business rules sit in one store module, so moving to a real database like Supabase or DynamoDB only touches that one file. It works on phones, so any volunteer's phone can be the check-in scanner. Eventra: discover, register, run, check in."
 

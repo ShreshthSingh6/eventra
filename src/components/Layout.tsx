@@ -1,23 +1,23 @@
-import { Bell, CalendarHeart, LayoutDashboard, LogOut, Menu, ScanLine, Ticket, X } from 'lucide-react'
+import { Bell, LogOut, Menu, X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { markNoticesRead, signInParticipant, signOutOrganiser, signOutParticipant, useDB, useOrganiser, useParticipant } from '../lib/store'
 import { cn, timeAgo } from '../lib/utils'
 import { Button, Field, Input, Modal } from './ui'
 
-export function Logo({ light }: { light?: boolean }) {
+/* Wordmark: serif italic "e" in an ink tile — reads as an invitation/editorial brand
+ * rather than another gradient tech logo. */
+export function Logo() {
   return (
-    <Link to="/" className="flex items-center gap-2">
-      <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-indigo-500 to-fuchsia-500 text-white shadow-md shadow-indigo-500/30">
-        <CalendarHeart size={20} />
-      </span>
-      <span className={cn('text-xl font-extrabold tracking-tight', light ? 'text-white' : 'text-slate-900')}>Eventra</span>
+    <Link to="/" className="flex items-center gap-2" aria-label="Eventra home">
+      <span className="grid h-7 w-7 place-items-center rounded-md bg-ink font-display text-[20px] italic leading-none text-white">e</span>
+      <span className="text-[17px] font-semibold tracking-tight text-stone-900">Eventra</span>
     </Link>
   )
 }
 
 const navCls = ({ isActive }: { isActive: boolean }) =>
-  cn('flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition', isActive ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900')
+  cn('rounded-md px-2.5 py-1.5 text-sm transition-colors', isActive ? 'font-medium text-stone-900' : 'text-stone-500 hover:text-stone-900')
 
 export default function Layout() {
   const user = useParticipant()
@@ -35,37 +35,37 @@ export default function Layout() {
   const links: ReactNode = isOrg ? (
     <>
       <NavLink to="/organiser" end className={navCls} onClick={() => setMenu(false)}>
-        <LayoutDashboard size={16} /> Dashboard
+        Events
       </NavLink>
       <NavLink to="/organiser/checkin" className={navCls} onClick={() => setMenu(false)}>
-        <ScanLine size={16} /> Check-in
+        Check-in
       </NavLink>
       <NavLink to="/" end className={navCls} onClick={() => setMenu(false)}>
-        View public site
+        Public site ↗
       </NavLink>
     </>
   ) : (
     <>
       <NavLink to="/" end className={navCls} onClick={() => setMenu(false)}>
-        Explore
+        Discover
       </NavLink>
       <NavLink to="/tickets" className={navCls} onClick={() => setMenu(false)}>
-        <Ticket size={16} /> My Tickets
+        My tickets
       </NavLink>
       <NavLink to="/organiser" className={navCls} onClick={() => setMenu(false)}>
-        <LayoutDashboard size={16} /> For Organisers
+        Host an event
       </NavLink>
     </>
   )
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="no-print sticky top-0 z-40 border-b border-slate-200/70 bg-white/80 backdrop-blur-lg">
-        <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6">
+      <header className="no-print sticky top-0 z-40 border-b border-stone-200 bg-paper/90 backdrop-blur">
+        <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 sm:px-6">
           <Logo />
-          {isOrg && <span className="hidden rounded-full bg-slate-900 px-2.5 py-0.5 text-xs font-semibold text-white sm:inline">Organiser</span>}
-          <nav className="ml-6 hidden items-center gap-1 md:flex">{links}</nav>
-          <div className="ml-auto flex items-center gap-2">
+          {isOrg && <span className="rounded border border-stone-300 px-1.5 text-[11px] font-medium uppercase tracking-wider text-stone-500">Organiser</span>}
+          <nav className="ml-4 hidden items-center gap-1 md:flex">{links}</nav>
+          <div className="ml-auto flex items-center gap-1.5">
             {!isOrg && user && (
               <div className="relative">
                 <button
@@ -73,26 +73,27 @@ export default function Layout() {
                     setBell((b) => !b)
                     if (!bell) setTimeout(() => markNoticesRead(user.email), 1500)
                   }}
-                  className="relative rounded-xl p-2 text-slate-600 hover:bg-slate-100"
-                  aria-label="Notifications"
+                  className="relative grid h-9 w-9 place-items-center rounded-lg text-stone-600 hover:bg-stone-100"
+                  aria-label={`Notifications${unread ? `, ${unread} unread` : ''}`}
                 >
-                  <Bell size={20} />
-                  {unread > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white">{unread}</span>}
+                  <Bell size={18} strokeWidth={1.75} />
+                  {unread > 0 && <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-accent ring-2 ring-paper" />}
                 </button>
                 {bell && (
-                  <div className="animate-pop absolute right-0 top-12 w-80 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
-                    <div className="border-b border-slate-100 px-4 py-3 text-sm font-bold">Updates</div>
+                  <div className="animate-pop absolute right-0 top-11 w-80 overflow-hidden rounded-xl border border-stone-200 bg-white shadow-xl shadow-stone-900/10">
+                    <div className="flex items-center justify-between border-b border-stone-100 px-4 py-2.5">
+                      <span className="text-sm font-medium">Updates</span>
+                      {unread > 0 && <span className="text-xs text-stone-500">{unread} new</span>}
+                    </div>
                     <div className="max-h-96 overflow-y-auto">
-                      {notices.length === 0 && <p className="px-4 py-8 text-center text-sm text-slate-500">No updates yet. Register for an event to get live updates here.</p>}
+                      {notices.length === 0 && <p className="px-4 py-8 text-center text-sm text-stone-500">Nothing yet. Updates about events you register for land here.</p>}
                       {notices.slice(0, 30).map((n) => (
-                        <Link
-                          to={`/event/${n.eventId}`}
-                          key={n.id}
-                          onClick={() => setBell(false)}
-                          className={cn('block border-b border-slate-50 px-4 py-3 text-sm hover:bg-slate-50', !n.read && 'bg-indigo-50/60')}
-                        >
-                          <p className="text-slate-700">{n.message}</p>
-                          <p className="mt-1 text-xs text-slate-400">{timeAgo(n.createdAt)}</p>
+                        <Link to={`/event/${n.eventId}`} key={n.id} onClick={() => setBell(false)} className="flex gap-3 border-b border-stone-100 px-4 py-3 text-sm last:border-0 hover:bg-stone-50">
+                          <span className={cn('mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full', n.read ? 'bg-transparent' : 'bg-accent')} />
+                          <span>
+                            <span className="text-stone-700">{n.message}</span>
+                            <span className="mt-0.5 block text-xs text-stone-500">{timeAgo(n.createdAt)}</span>
+                          </span>
                         </Link>
                       ))}
                     </div>
@@ -102,12 +103,17 @@ export default function Layout() {
             )}
             {!isOrg &&
               (user ? (
-                <div className="hidden items-center gap-2 sm:flex">
-                  <span className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-indigo-500 to-fuchsia-500 text-sm font-bold text-white" title={user.email}>
-                    {user.name.slice(0, 1).toUpperCase()}
+                <div className="hidden items-center gap-1 sm:flex">
+                  <span className="grid h-8 w-8 place-items-center rounded-full bg-stone-200 text-[13px] font-medium text-stone-700" title={user.email}>
+                    {user.name
+                      .split(' ')
+                      .map((w) => w[0])
+                      .slice(0, 2)
+                      .join('')
+                      .toUpperCase()}
                   </span>
-                  <button onClick={signOutParticipant} className="rounded-xl p-2 text-slate-500 hover:bg-slate-100" title="Sign out">
-                    <LogOut size={18} />
+                  <button onClick={signOutParticipant} className="grid h-9 w-9 place-items-center rounded-lg text-stone-500 hover:bg-stone-100 hover:text-stone-700" title="Sign out" aria-label="Sign out">
+                    <LogOut size={16} strokeWidth={1.75} />
                   </button>
                 </div>
               ) : (
@@ -117,16 +123,16 @@ export default function Layout() {
               ))}
             {isOrg && org && (
               <Button size="sm" variant="ghost" onClick={signOutOrganiser}>
-                <LogOut size={16} /> Sign out
+                Sign out
               </Button>
             )}
-            <button className="rounded-xl p-2 text-slate-600 hover:bg-slate-100 md:hidden" onClick={() => setMenu((m) => !m)} aria-label="Menu">
-              {menu ? <X size={20} /> : <Menu size={20} />}
+            <button className="grid h-9 w-9 place-items-center rounded-lg text-stone-600 hover:bg-stone-100 md:hidden" onClick={() => setMenu((m) => !m)} aria-label="Menu">
+              {menu ? <X size={18} /> : <Menu size={18} />}
             </button>
           </div>
         </div>
         {menu && (
-          <nav className="flex flex-col gap-1 border-t border-slate-100 px-4 py-3 md:hidden">
+          <nav className="flex flex-col gap-1 border-t border-stone-200 px-4 py-3 md:hidden">
             {links}
             {!isOrg && !user && (
               <Button size="sm" variant="secondary" onClick={() => (setSignIn(true), setMenu(false))}>
@@ -135,7 +141,7 @@ export default function Layout() {
             )}
             {!isOrg && user && (
               <Button size="sm" variant="ghost" onClick={signOutParticipant}>
-                <LogOut size={16} /> Sign out ({user.email})
+                Sign out ({user.email})
               </Button>
             )}
           </nav>
@@ -144,10 +150,10 @@ export default function Layout() {
       <main className="flex-1" onClick={() => bell && setBell(false)}>
         <Outlet />
       </main>
-      <footer className="no-print border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-6 py-6 text-sm text-slate-500 sm:flex-row">
-          <span>© 2026 Eventra · Discover. Register. Run. Check in.</span>
-          <span>Built for the Build Sprint</span>
+      <footer className="no-print border-t border-stone-200">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-6 py-6 text-[13px] text-stone-500 sm:flex-row">
+          <span>Eventra — discover, register, run, check in.</span>
+          <span>Made for the Build Sprint, 2026</span>
         </div>
       </footer>
       <SignInModal open={signIn} onClose={() => setSignIn(false)} />
@@ -160,8 +166,8 @@ export function SignInModal({ open, onClose, onDone }: { open: boolean; onClose:
   const [email, setEmail] = useState('')
   const valid = name.trim().length > 1 && /^\S+@\S+\.\S+$/.test(email)
   return (
-    <Modal open={open} onClose={onClose} title="Sign in to Eventra">
-      <p className="-mt-2 mb-5 text-sm text-slate-500">Use the same email you register with — your tickets and updates follow it.</p>
+    <Modal open={open} onClose={onClose} title="Sign in">
+      <p className="-mt-3 mb-5 text-sm text-stone-500">Use the email you register with. Your tickets and updates follow it.</p>
       <form
         className="space-y-4"
         onSubmit={(e) => {

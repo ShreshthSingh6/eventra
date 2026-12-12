@@ -1,11 +1,11 @@
-import { ArrowRight, CalendarDays, QrCode, Search, Sparkles, Ticket, Users, Zap } from 'lucide-react'
+import { ArrowRight, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CAT_ICON, EventCard } from '../components/EventCard'
-import { Badge, Button, Empty, Select } from '../components/ui'
+import { CAT_ICON, EventCard, Poster } from '../components/EventCard'
+import { Button, Empty, Select } from '../components/ui'
 import { confirmedCount, useDB, useParticipant } from '../lib/store'
 import { CATEGORIES, type Category } from '../lib/types'
-import { coverStyle, countdown, fmtDateTime, phaseOf } from '../lib/utils'
+import { cn, countdown, fmtDate, fmtTime, phaseOf } from '../lib/utils'
 
 type When = 'all' | 'week' | 'month' | 'past'
 
@@ -24,8 +24,9 @@ export default function Explore() {
     const now = Date.now()
     let l = published.filter((e) => {
       const p = phaseOf(e)
-      if (when === 'past') { if (p !== 'past') return false }
-      else if (p === 'past') return false
+      if (when === 'past') {
+        if (p !== 'past') return false
+      } else if (p === 'past') return false
       const t = new Date(e.startsAt).getTime()
       if (when === 'week' && t - now > 7 * 86400000) return false
       if (when === 'month' && t - now > 31 * 86400000) return false
@@ -43,7 +44,6 @@ export default function Explore() {
     return l
   }, [published, q, cat, when, mode, sort, db])
 
-  // personalised picks: categories the user has registered for
   const recommended = useMemo(() => {
     if (!user) return []
     const mine = db.registrations.filter((r) => r.email === user.email && r.status !== 'cancelled')
@@ -54,112 +54,111 @@ export default function Explore() {
 
   const featured = published.find((e) => e.featured && phaseOf(e) === 'upcoming')
   const upcoming = published.filter((e) => phaseOf(e) !== 'past').length
-  const totalRegs = db.registrations.filter((r) => r.status !== 'cancelled').length
+  const people = new Set(db.registrations.filter((r) => r.status !== 'cancelled').map((r) => r.email)).size
+  const filtered = q || cat !== 'All' || when !== 'all' || mode !== 'any'
 
   return (
-    <div>
-      {/* hero */}
-      <section className="relative overflow-hidden bg-slate-950">
-        <div className="absolute inset-0 opacity-60" style={{ backgroundImage: 'radial-gradient(60% 80% at 15% 10%,#4f46e5 0,transparent 60%),radial-gradient(50% 70% at 90% 30%,#c026d3 0,transparent 60%)' }} />
-        <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.2fr_1fr] lg:py-20">
-          <div>
-            <Badge color="white" className="mb-5">
-              <Sparkles size={12} className="text-fuchsia-500" /> {upcoming} events open · {totalRegs.toLocaleString()} registrations
-            </Badge>
-            <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
-              Every event,{' '}
-              <span className="bg-gradient-to-r from-indigo-300 via-fuchsia-300 to-pink-300 bg-clip-text text-transparent">one place.</span>
-            </h1>
-            <p className="mt-5 max-w-xl text-lg text-slate-300">Discover what's happening, grab a QR ticket in seconds, and get live updates the moment anything changes. Organisers run the whole thing — from publishing to door check-in.</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button size="lg" onClick={() => document.getElementById('events')?.scrollIntoView({ behavior: 'smooth' })}>
-                Explore events <ArrowRight size={18} />
-              </Button>
-              <Link to="/organiser">
-                <Button size="lg" variant="secondary" className="border-white/20 bg-white/10 text-white hover:bg-white/20">
-                  Host an event
-                </Button>
-              </Link>
-            </div>
-            <div className="mt-10 grid max-w-lg grid-cols-3 gap-4 text-slate-300">
-              {[
-                [Ticket, 'QR tickets'],
-                [Zap, 'Live updates'],
-                [Users, 'Smart waitlist'],
-              ].map(([I, t]) => {
-                const Ico = I as typeof Ticket
-                return (
-                  <div key={t as string} className="flex items-center gap-2 text-sm">
-                    <Ico size={16} className="text-indigo-300" /> {t as string}
-                  </div>
-                )
-              })}
-            </div>
+    <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      {/* intro — plain, confident, no hero gradient */}
+      <section className="pb-10 pt-14 sm:pt-20">
+        <p className="text-[13px] text-stone-500">
+          {upcoming} events open · {people.toLocaleString()} people registered
+        </p>
+        <h1 className="mt-3 max-w-3xl font-display text-5xl leading-[1] tracking-[-.015em] text-stone-900 sm:text-7xl">
+          Find something worth <em className="text-accent">showing up</em> for.
+        </h1>
+        <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-stone-600">Workshops, hackathons, fests and talks happening around campus. Register in seconds, keep your ticket on your phone, and hear about changes the moment they happen.</p>
+        <div className="mt-8 flex max-w-xl gap-2">
+          <div className="relative flex-1">
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-500" />
+            <input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && document.getElementById('events')?.scrollIntoView({ behavior: 'smooth' })}
+              placeholder="Search events, clubs or topics"
+              aria-label="Search events"
+              className="h-11 w-full rounded-lg border border-stone-300 bg-white pl-9 pr-3 text-[15px] outline-none placeholder:text-stone-400 focus:border-ink focus:ring-2 focus:ring-ink/10"
+            />
           </div>
-          {featured && (
-            <Link to={`/event/${featured.id}`} className="group relative hidden overflow-hidden rounded-3xl border border-white/10 shadow-2xl lg:block" style={coverStyle(featured.cover)}>
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-              <QrCode className="absolute right-6 top-6 text-white/20" size={110} />
-              <div className="relative flex h-full min-h-80 flex-col justify-end p-7 text-white">
-                <Badge color="white" className="mb-3 w-fit">
-                  ⭐ Featured · starts {countdown(featured.startsAt)}
-                </Badge>
-                <h2 className="text-2xl font-bold">{featured.title}</h2>
-                <p className="mt-1 text-white/80">{featured.tagline}</p>
-                <div className="mt-4 flex items-center gap-2 text-sm text-white/90">
-                  <CalendarDays size={16} /> {fmtDateTime(featured.startsAt)}
-                </div>
-                <div className="mt-4 flex items-center gap-1 text-sm font-semibold group-hover:gap-2">
-                  View & register <ArrowRight size={16} className="transition-all" />
-                </div>
-              </div>
-            </Link>
-          )}
+          <Button size="lg" onClick={() => document.getElementById('events')?.scrollIntoView({ behavior: 'smooth' })}>
+            Browse
+          </Button>
         </div>
       </section>
 
-      <section id="events" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-10 sm:px-6">
-        {recommended.length > 0 && (
-          <div className="mb-10">
-            <h2 className="mb-4 flex items-center gap-2 text-xl font-bold">
-              <Sparkles size={20} className="text-fuchsia-500" /> Recommended for you, {user!.name.split(' ')[0]}
-            </h2>
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {recommended.map((e) => (
-                <EventCard key={e.id} e={e} />
-              ))}
+      {/* featured — a wide editorial card */}
+      {featured && !filtered && (
+        <Link to={`/event/${featured.id}`} className="group mb-14 grid overflow-hidden rounded-xl border border-stone-200 bg-white md:grid-cols-[1.15fr_1fr]">
+          <Poster e={featured} size="hero" />
+          <div className="flex flex-col p-6 sm:p-8">
+            <span className="text-[11px] font-medium uppercase tracking-[.14em] text-accent">Featured · starts {countdown(featured.startsAt)}</span>
+            <h2 className="mt-3 text-2xl font-semibold tracking-tight">{featured.title}</h2>
+            <p className="mt-2 text-stone-600">{featured.tagline}</p>
+            <dl className="mt-6 grid grid-cols-[72px_1fr] gap-y-2 text-sm">
+              <dt className="text-stone-500">When</dt>
+              <dd>
+                {fmtDate(featured.startsAt)}, {fmtTime(featured.startsAt)}
+              </dd>
+              <dt className="text-stone-500">Where</dt>
+              <dd>{featured.venue}</dd>
+              <dt className="text-stone-500">Hosted by</dt>
+              <dd>{featured.organiser}</dd>
+            </dl>
+            <div className="mt-auto flex items-center justify-between pt-8">
+              <span className="text-sm text-stone-500">
+                {confirmedCount(db, featured.id)} of {featured.capacity} seats taken
+              </span>
+              <span className="inline-flex items-center gap-1 text-sm font-medium group-hover:gap-2 transition-all">
+                View event <ArrowRight size={15} />
+              </span>
             </div>
           </div>
-        )}
+        </Link>
+      )}
 
-        <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <h2 className="text-2xl font-bold tracking-tight">{when === 'past' ? 'Past events' : 'Upcoming events'}</h2>
-            <p className="text-sm text-slate-500">{list.length} result{list.length !== 1 && 's'}</p>
+      {recommended.length > 0 && !filtered && (
+        <section className="mb-14">
+          <h2 className="mb-5 text-lg font-semibold tracking-tight">Picked for you</h2>
+          <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+            {recommended.map((e) => (
+              <EventCard key={e.id} e={e} />
+            ))}
           </div>
-          <div className="flex flex-wrap gap-2">
-            <div className="relative min-w-64 flex-1">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                placeholder="Search events, clubs, tags…"
-                className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-9 pr-3 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15"
-              />
-            </div>
-            <Select value={when} onChange={(e) => setWhen(e.target.value as When)} className="w-auto">
-              <option value="all">Any time</option>
+        </section>
+      )}
+
+      <section id="events" className="scroll-mt-16 pb-20">
+        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-stone-200">
+          {/* category tabs, Airbnb-style: icon + label, underline for active */}
+          <div className="-mb-px flex gap-5 overflow-x-auto">
+            {(['All', ...CATEGORIES] as const).map((c) => {
+              const Icon = c === 'All' ? null : CAT_ICON[c]
+              return (
+                <button
+                  key={c}
+                  onClick={() => setCat(c)}
+                  className={cn('flex shrink-0 items-center gap-1.5 border-b-2 pb-3 text-sm transition-colors', cat === c ? 'border-ink font-medium text-stone-900' : 'border-transparent text-stone-500 hover:text-stone-900')}
+                >
+                  {Icon && <Icon size={15} strokeWidth={1.75} />}
+                  {c}
+                </button>
+              )
+            })}
+          </div>
+          <div className="flex gap-2 pb-2.5">
+            <Select value={when} onChange={(e) => setWhen(e.target.value as When)} className="h-8 w-auto text-[13px]" aria-label="When">
+              <option value="all">Any date</option>
               <option value="week">Next 7 days</option>
               <option value="month">Next 30 days</option>
               <option value="past">Past events</option>
             </Select>
-            <Select value={mode} onChange={(e) => setMode(e.target.value)} className="w-auto">
+            <Select value={mode} onChange={(e) => setMode(e.target.value)} className="h-8 w-auto text-[13px]" aria-label="Format">
               <option value="any">Any format</option>
               <option>Offline</option>
               <option>Online</option>
               <option>Hybrid</option>
             </Select>
-            <Select value={sort} onChange={(e) => setSort(e.target.value)} className="w-auto">
+            <Select value={sort} onChange={(e) => setSort(e.target.value)} className="h-8 w-auto text-[13px]" aria-label="Sort">
               <option value="soonest">Soonest</option>
               <option value="popular">Most popular</option>
               <option value="seats">Most seats left</option>
@@ -167,25 +166,24 @@ export default function Explore() {
           </div>
         </div>
 
-        <div className="mb-6 flex gap-2 overflow-x-auto pb-1">
-          {(['All', ...CATEGORIES] as const).map((c) => {
-            const Icon = c === 'All' ? Sparkles : CAT_ICON[c]
-            return (
-              <button
-                key={c}
-                onClick={() => setCat(c)}
-                className={`flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition ${cat === c ? 'bg-slate-900 text-white' : 'border border-slate-200 bg-white text-slate-600 hover:border-slate-300'}`}
-              >
-                <Icon size={14} /> {c}
-              </button>
-            )
-          })}
-        </div>
+        <p className="my-6 text-[13px] text-stone-500">
+          {list.length} {when === 'past' ? 'past' : 'upcoming'} event{list.length !== 1 && 's'}
+          {q && <> matching “{q}”</>}
+        </p>
 
         {list.length === 0 ? (
-          <Empty icon={<Search size={22} />} title="No events match" text="Try another category or clear your search." action={<Button variant="secondary" onClick={() => (setQ(''), setCat('All'), setWhen('all'), setMode('any'))}>Clear filters</Button>} />
+          <Empty
+            icon={<Search size={22} />}
+            title="No events match"
+            text="Try another category or clear your search."
+            action={
+              <Button variant="secondary" onClick={() => (setQ(''), setCat('All'), setWhen('all'), setMode('any'))}>
+                Clear filters
+              </Button>
+            }
+          />
         ) : (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             {list.map((e) => (
               <EventCard key={e.id} e={e} />
             ))}

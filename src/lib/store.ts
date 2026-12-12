@@ -141,7 +141,7 @@ function promote(next: DB, eventId: string) {
     if (free <= 0) break
     r.status = 'confirmed'
     free--
-    notify(next, r.email, eventId, `🎉 A seat opened up! You're confirmed for ${ev.title}. Your QR ticket is ready.`)
+    notify(next, r.email, eventId, `A seat opened up! You're confirmed for ${ev.title}. Your QR ticket is ready.`)
   }
 }
 
@@ -214,7 +214,7 @@ export function checkIn(code: string, eventId?: string): CheckInResult {
   if (r.status === 'waitlisted') return { kind: 'invalid', message: 'This attendee is still on the waitlist.', reg: r, event: ev }
   if (r.checkedInAt) return { kind: 'already', reg: r, event: ev }
   r.checkedInAt = new Date().toISOString()
-  notify(next, r.email, r.eventId, `Checked in to ${ev.title}. Enjoy the event! 🎟️`)
+  notify(next, r.email, r.eventId, `Checked in to ${ev.title}. Enjoy the event! `)
   persist(next)
   return { kind: 'ok', reg: r, event: ev }
 }
@@ -230,7 +230,7 @@ export function postAnnouncement(eventId: string, message: string, kind: Announc
   const next = structuredClone(db)
   const ev = next.events.find((e) => e.id === eventId)
   next.announcements.unshift({ id: uid(), eventId, message, kind, createdAt: new Date().toISOString() })
-  if (ev) for (const r of next.registrations) if (r.eventId === eventId && r.status !== 'cancelled') notify(next, r.email, eventId, `📣 ${ev.title}: ${message}`)
+  if (ev) for (const r of next.registrations) if (r.eventId === eventId && r.status !== 'cancelled') notify(next, r.email, eventId, `${ev.title}: ${message}`)
   persist(next)
 }
 

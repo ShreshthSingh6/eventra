@@ -37,10 +37,14 @@ Colleges, clubs and communities still run events on scattered tools: a Google Fo
 6. **Participation certificates** that unlock after check-in, with a QR code to verify them.
 7. **Live sync across tabs.** Open the organiser dashboard in one tab and the participant view in another, and changes appear instantly in both.
 
-## 4. Tech stack
+## 4. Design
+
+The UI deliberately avoids the generic gradient template look. It's based on proven patterns from Luma, Partiful, Apple Wallet, Linear and Stripe: warm paper, ink-black type, a display serif, typographic event posters, and **one accent colour that appears only when something needs attention**. Every choice is explained in [`DESIGN.md`](DESIGN.md).
+
+## 5. Tech stack
 
 - **React 19 + TypeScript + Vite**: fast, type-safe single-page app
-- **Tailwind CSS v4**: responsive, mobile-first UI
+- **Tailwind CSS v4** with custom design tokens (paper, ink, accent; Geist, Geist Mono, Instrument Serif)
 - **React Router**: client-side routing (`vercel.json` rewrites every path to the SPA)
 - **qrcode** to generate tickets, **html5-qrcode** to scan them with the camera
 - **State**: a small reactive store (`useSyncExternalStore`) saved to `localStorage`, with cross-tab sync through the `storage` event
@@ -63,20 +67,20 @@ src/
 
 All business logic is in `store.ts`, behind plain functions. Moving to a real backend (Supabase, Postgres or DynamoDB) means rewriting that one file. None of the UI changes.
 
-## 5. Run locally
+## 6. Run locally
 
 ```bash
 npm install
 npm run dev
 ```
 
-## 6. Deploy
+## 7. Deploy
 
 ```bash
 npx vercel --prod
 ```
 
-## 7. Roadmap
+## 8. Roadmap
 
 - A real database and authentication (Supabase or AWS Amplify) so data is shared across devices
 - Email and WhatsApp notifications (SES or Twilio)

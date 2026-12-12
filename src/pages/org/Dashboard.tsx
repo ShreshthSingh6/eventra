@@ -1,10 +1,10 @@
-import { CalendarDays, CheckCircle2, Eye, Pencil, Plus, RotateCcw, ScanLine, Star, Ticket, TrendingUp, Users } from 'lucide-react'
+import { Eye, Pencil, Plus, RotateCcw, ScanLine } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CAT_ICON, PhaseBadge } from '../../components/EventCard'
-import { Badge, Button, Card, Progress, Stat, useToast } from '../../components/ui'
+import { PhaseBadge, Poster } from '../../components/EventCard'
+import { Button, Card, Progress, Stat, useToast } from '../../components/ui'
 import { confirmedCount, resetDemo, useDB, waitlistFor } from '../../lib/store'
-import { coverStyle, fmtDateTime, phaseOf } from '../../lib/utils'
+import { fmtDateTime, phaseOf } from '../../lib/utils'
 
 export default function Dashboard() {
   const db = useDB()
@@ -46,124 +46,114 @@ export default function Dashboard() {
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight">Organiser dashboard</h1>
-          <p className="text-slate-500">Everything about your events, live.</p>
+          <h1 className="font-display text-5xl tracking-tight">Dashboard</h1>
+          <p className="mt-1 text-stone-500">Everything about your events, updating live.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link to="/organiser/checkin">
             <Button variant="secondary">
-              <ScanLine size={16} /> Check-in scanner
+              <ScanLine size={15} strokeWidth={1.75} /> Check-in
             </Button>
           </Link>
           <Link to="/organiser/new">
             <Button>
-              <Plus size={16} /> Create event
+              <Plus size={15} /> New event
             </Button>
           </Link>
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Live events" value={upcoming.length} sub={`${db.events.length} total · ${db.events.filter((e) => e.status === 'draft').length} drafts`} icon={<CalendarDays size={18} />} />
-        <Stat label="Registrations" value={confirmed.length.toLocaleString()} sub={`${active.length - confirmed.length} on waitlists`} icon={<Ticket size={18} />} tone="sky" />
-        <Stat label="Checked in" value={checkedIn.length} sub="across all events" icon={<CheckCircle2 size={18} />} tone="green" />
-        <Stat label="Avg. rating" value={avg ? avg.toFixed(1) : '—'} sub={`${ratings.length} reviews`} icon={<Star size={18} />} tone="amber" />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat label="Live events" value={upcoming.length} sub={`${db.events.length} total · ${db.events.filter((e) => e.status === 'draft').length} draft`} />
+        <Stat label="Confirmed registrations" value={confirmed.length.toLocaleString()} sub={`${active.length - confirmed.length} on waitlists`} />
+        <Stat label="Checked in" value={checkedIn.length} sub="across all events" />
+        <Stat label="Average rating" value={avg ? avg.toFixed(1) : '—'} sub={`from ${ratings.length} reviews`} />
       </div>
 
-      <Card className="mt-6 p-5">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="flex items-center gap-2 font-bold">
-            <TrendingUp size={18} className="text-indigo-600" /> Registrations — last 14 days
-          </h2>
-          <span className="text-sm text-slate-500">{days.reduce((a, d) => a + d.n, 0)} total</span>
+      <Card className="mt-3 p-5">
+        <div className="mb-5 flex items-baseline justify-between">
+          <h2 className="text-sm font-medium">Registrations, last 14 days</h2>
+          <span className="text-[13px] text-stone-500">
+            <span className="font-medium text-stone-900 tabular-nums">{days.reduce((a, d) => a + d.n, 0)}</span> total · <span className="font-medium text-accent tabular-nums">{days[days.length - 1].n}</span> today
+          </span>
         </div>
-        <div className="flex h-44 gap-1.5">
+        <div className="flex h-36 gap-2 border-b border-stone-200">
           {days.map((d, i) => (
-            <div key={i} className="group flex h-full flex-1 flex-col items-center gap-1">
-              <div className="flex w-full flex-1 flex-col items-center justify-end">
-                <span className="mb-1 text-[10px] font-semibold text-slate-500 opacity-0 transition group-hover:opacity-100">{d.n}</span>
-                <div className="w-full rounded-t-md bg-gradient-to-t from-indigo-500 to-fuchsia-400 transition group-hover:from-indigo-600" style={{ height: `${(d.n / maxDay) * 85}%`, minHeight: d.n ? 4 : 2 }} />
-              </div>
-              <span className="hidden h-3 text-[10px] text-slate-400 sm:block">{i % 2 === 0 ? d.label : ''}</span>
+            <div key={i} className="group flex h-full flex-1 flex-col items-center justify-end" title={`${d.label}: ${d.n}`}>
+              <span className="mb-1 text-[10px] tabular-nums text-stone-500 opacity-0 transition group-hover:opacity-100">{d.n}</span>
+              <div className={`w-full max-w-7 rounded-t-[3px] transition ${i === days.length - 1 ? 'bg-accent' : 'bg-stone-300 group-hover:bg-stone-400'}`} style={{ height: `${(d.n / maxDay) * 85}%`, minHeight: d.n ? 3 : 1 }} />
             </div>
+          ))}
+        </div>
+        <div className="mt-2 flex gap-2">
+          {days.map((d, i) => (
+            <span key={i} className="flex-1 text-center text-[10px] text-stone-500">{i % 3 === 1 || i === days.length - 1 ? (i === days.length - 1 ? 'Today' : d.label) : ''}</span>
           ))}
         </div>
       </Card>
 
-      <div className="mb-4 mt-10 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-bold">Your events</h2>
-        <div className="inline-flex rounded-xl bg-slate-100 p-1">
+      <div className="mb-3 mt-12 flex flex-wrap items-end justify-between gap-3 border-b border-stone-200">
+        <h2 className="pb-3 font-display text-3xl">Your events</h2>
+        <div className="-mb-px flex gap-5">
           {(['all', 'upcoming', 'past', 'draft'] as const).map((f) => (
-            <button key={f} onClick={() => setFilter(f)} className={`rounded-lg px-3 py-1.5 text-sm font-semibold capitalize ${filter === f ? 'bg-white shadow-sm' : 'text-slate-500'}`}>
+            <button key={f} onClick={() => setFilter(f)} className={`border-b-2 pb-3 text-sm capitalize ${filter === f ? 'border-ink font-medium text-stone-900' : 'border-transparent text-stone-500 hover:text-stone-900'}`}>
               {f}
             </button>
           ))}
         </div>
       </div>
 
-      <div className="space-y-3">
+      {/* Linear-style list: one container, dividers, whole row is the click target */}
+      <Card className="divide-y divide-stone-100 overflow-hidden">
+        <div className="hidden grid-cols-[1fr_150px_80px_90px_72px] gap-4 px-4 py-2 text-[11px] font-medium uppercase tracking-wider text-stone-500 md:grid">
+          <span>Event</span>
+          <span>Registered</span>
+          <span className="text-right">Waitlist</span>
+          <span className="text-right">Checked in</span>
+          <span />
+        </div>
         {events.map((e) => {
           const n = confirmedCount(db, e.id)
           const ci = db.registrations.filter((r) => r.eventId === e.id && r.checkedInAt).length
           const wl = waitlistFor(db, e.id).length
-          const Icon = CAT_ICON[e.category]
           return (
-            <Card key={e.id} className="flex flex-col gap-4 p-4 transition hover:shadow-md md:flex-row md:items-center">
-              <Link to={`/organiser/event/${e.id}`} className="flex min-w-0 flex-1 items-center gap-4">
-                <div className="grid h-14 w-14 shrink-0 place-items-center rounded-xl text-white" style={coverStyle(e.cover)}>
-                  <Icon size={24} />
-                </div>
+            <div key={e.id} className="group relative grid items-center gap-3 px-4 py-3 transition hover:bg-stone-50 md:grid-cols-[1fr_150px_80px_90px_72px] md:gap-4">
+              <Link to={`/organiser/event/${e.id}`} className="flex min-w-0 items-center gap-3 after:absolute after:inset-0">
+                <Poster e={e} size="thumb" className="h-10 w-10 text-xl" />
                 <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="truncate font-bold hover:text-indigo-700">{e.title}</h3>
+                  <div className="flex items-center gap-2">
+                    <span className="truncate text-sm font-medium">{e.title}</span>
                     <PhaseBadge e={e} />
-                    {e.status === 'published' && phaseOf(e) === 'upcoming' && <Badge color="green">Published</Badge>}
                   </div>
-                  <div className="text-sm text-slate-500">
+                  <div className="truncate text-[13px] text-stone-500">
                     {fmtDateTime(e.startsAt)} · {e.venue}
                   </div>
                 </div>
               </Link>
-              <div className="grid grid-cols-3 gap-4 text-center text-sm md:w-80">
-                <div>
-                  <div className="font-bold">
-                    {n}/{e.capacity}
-                  </div>
-                  <div className="text-xs text-slate-500">registered</div>
-                  <Progress value={n} max={e.capacity} className="mt-1 h-1.5" />
+              <div className="text-[13px]">
+                <div className="tabular-nums">
+                  <span className="font-medium">{n}</span>
+                  <span className="text-stone-500"> / {e.capacity}</span>
                 </div>
-                <div>
-                  <div className="font-bold">{wl}</div>
-                  <div className="text-xs text-slate-500">waitlist</div>
-                </div>
-                <div>
-                  <div className="font-bold">{ci}</div>
-                  <div className="text-xs text-slate-500">checked in</div>
-                </div>
+                <Progress value={n} max={e.capacity} className="mt-1.5" />
               </div>
-              <div className="flex gap-1">
-                <Link to={`/organiser/event/${e.id}`}>
-                  <Button size="sm">
-                    <Users size={14} /> Manage
-                  </Button>
-                </Link>
-                <Link to={`/organiser/edit/${e.id}`} title="Edit">
-                  <Button size="sm" variant="secondary">
-                    <Pencil size={14} />
-                  </Button>
+              <div className="hidden text-right text-[13px] tabular-nums md:block">{wl || <span className="text-stone-300">—</span>}</div>
+              <div className="hidden text-right text-[13px] tabular-nums md:block">{ci || <span className="text-stone-300">—</span>}</div>
+              <div className="relative z-10 flex justify-end gap-0.5 opacity-60 transition group-hover:opacity-100">
+                <Link to={`/organiser/edit/${e.id}`} title="Edit event" className="grid h-8 w-8 place-items-center rounded-md text-stone-500 hover:bg-stone-200 hover:text-stone-900">
+                  <Pencil size={14} strokeWidth={1.75} />
                 </Link>
                 {e.status !== 'draft' && (
-                  <Link to={`/event/${e.id}`} title="View public page">
-                    <Button size="sm" variant="secondary">
-                      <Eye size={14} />
-                    </Button>
+                  <Link to={`/event/${e.id}`} title="View public page" className="grid h-8 w-8 place-items-center rounded-md text-stone-500 hover:bg-stone-200 hover:text-stone-900">
+                    <Eye size={14} strokeWidth={1.75} />
                   </Link>
                 )}
               </div>
-            </Card>
+            </div>
           )
         })}
-      </div>
+        {events.length === 0 && <p className="p-10 text-center text-sm text-stone-500">No events here yet.</p>}
+      </Card>
 
       <div className="mt-10 text-center">
         <button
@@ -173,7 +163,7 @@ export default function Dashboard() {
               toast('Demo data restored', 'info')
             }
           }}
-          className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-slate-600"
+          className="inline-flex items-center gap-1 text-xs text-stone-500 hover:text-stone-600"
         >
           <RotateCcw size={12} /> Reset demo data
         </button>
